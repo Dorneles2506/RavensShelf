@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RavenShelf — Conectando a literatura de Pelotas/RS</title>
+  
+  <!-- Google Fonts: Slabo 27px -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Slabo+27px&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Slabo 27px"', 'serif'],
+            serif: ['"Slabo 27px"', 'serif'],
+          },
+          colors: {
+            raven: {
+              navy: '#021033',       // Header / Darkest base
+              deep: '#132654',       // Footer / Secondary dark surface
+              slate: '#3A5087',      // Secondary blue
+              steel: '#7589BA',      // Supporting blue
+              mist: '#E6E8ED',       // Soft light background
+              gold: '#EDD549',       // Corvinal Accent / Highlights / Focus ring
+              vibrant: '#1F0CED',    // Primary CTA button
+              vibrantHover: '#1608B5',
+              oliveLight: '#ADA787', // Borders & card accents
+              purple: '#625D99',     // Tags & secondary badges
+              oliveDark: '#6E6B59',  // Muted metadata & secondary text
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Slabo 27px', serif;
+      background-color: #E6E8ED;
+      color: #021033;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E6E8ED;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7589BA;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3A5087;
+    }
+
+    /* Accessibility Focus Ring using Corvinal Gold (#EDD549) */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #EDD549 !important;
+      outline-offset: 2px;
+    }
+
+    /* 4-Column Structural Grid Overlay (Desktop 120px margin / 24px gutter, Mobile 16px margin / 16px gutter) */
+    .grid-overlay-container {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+    }
+    .grid-overlay-container.active {
+      display: block;
+    }
+    .grid-overlay-inner {
+      height: 100%;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .grid-overlay-inner {
+        max-width: 1440px;
+        padding-left: 120px;
+        padding-right: 120px;
+        gap: 24px;
+      }
+    }
+    .grid-col-guide {
+      background-color: rgba(31, 12, 237, 0.08);
+      border-left: 1px dashed rgba(31, 12, 237, 0.35);
+      border-right: 1px dashed rgba(31, 12, 237, 0.35);
+      height: 100%;
+    }
+
+    /* Layout Container matching the 4-col grid spec */
+    .raven-container {
+      width: 100%;
+      max-width: 1440px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    @media (min-width: 1024px) {
+      .raven-container {
+        padding-left: 120px;
+        padding-right: 120px;
+      }
+    }
+
+    /* Mobile Preview Mode Simulation */
+    body.mobile-preview-mode {
+      background-color: #132654;
+      display: flex;
+      justify-content: center;
+      padding: 20px 0;
+    }
+    body.mobile-preview-mode #app-shell {
+      width: 390px;
+      max-width: 390px;
+      min-height: 844px;
+      background-color: #E6E8ED;
+      border-radius: 28px;
+      border: 6px solid #021033;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      overflow-x: hidden;
+      position: relative;
+    }
+    body.mobile-preview-mode .raven-container {
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+    }
+    body.mobile-preview-mode .desktop-only-nav {
+      display: none !important;
+    }
+    body.mobile-preview-mode .mobile-only-btn {
+      display: inline-flex !important;
+    }
+    body.mobile-preview-mode .responsive-4col {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+    body.mobile-preview-mode .responsive-catalog-grid {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+    body.mobile-preview-mode .responsive-3col {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+    body.mobile-preview-mode .responsive-2col {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+    body.mobile-preview-mode .grid-overlay-inner {
+      max-width: 378px;
+      padding-left: 16px;
+      padding-right: 16px;
+      gap: 16px;
+    }
+
+    /* Smooth fade animation */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RavenShelf — publicação independente */
+    .format-choice { display:block; cursor:pointer; }
+    .format-choice input { position:absolute; opacity:0; pointer-events:none; }
+    .format-choice span { min-height:104px; display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid #ADA787; border-radius:12px; color:#021033; background:#fff; transition:.18s ease; }
+    .format-choice span svg { color:#3A5087; }
+    .format-choice strong { font-size:15px; font-weight:600; }
+    .format-choice small { font-size:12px; color:#6E6B59; }
+    .format-choice input:checked + span { border:2px solid #1F0CED; background:#F3F2FF; box-shadow:0 0 0 2px rgba(31,12,237,.08); }
+    .format-choice input:focus-visible + span { outline:3px solid #EDD549; outline-offset:2px; }
+    .guide-step { display:flex; gap:15px; padding:20px; background:#fff; border:1px solid #ADA787; border-radius:15px; box-shadow:0 2px 8px rgba(2,16,51,.035); }
+    .guide-num { flex:0 0 42px; width:42px; height:42px; border-radius:12px; background:#021033; color:#EDD549; display:flex; align-items:center; justify-content:center; font-size:17px; border:1px solid #EDD549; }
+    .guide-step h3 { font-size:19px; color:#021033; margin:1px 0 6px; }
+    .guide-step p { font-size:14px; line-height:1.65; color:#3A5087; }
+    .guide-step details { margin-top:11px; font-size:13px; color:#021033; }
+    .guide-step summary { cursor:pointer; color:#625D99; font-weight:600; }
+    .guide-step details ul { list-style:disc; padding-left:20px; margin-top:8px; color:#3A5087; line-height:1.8; }
+    .guide-link { color:#1F0CED; text-decoration:underline; text-underline-offset:3px; font-size:13px; display:inline-block; margin-top:9px; }
+    @media(max-width:640px) { .guide-step { gap:11px; padding:15px; } .guide-num { flex-basis:36px; width:36px; height:36px; } }
+
+  </style>
+</head>
+<body class="antialiased selection:bg-[#EDD549] selection:text-[#021033]">
+
+  <!-- Visual 4-Column Grid Overlay for Sprint IV Design System Inspection -->
+  <div id="grid-overlay" class="grid-overlay-container" aria-hidden="true">
+    <div class="grid-overlay-inner">
+      <div class="grid-col-guide"></div>
+      <div class="grid-col-guide"></div>
+      <div class="grid-col-guide"></div>
+      <div class="grid-col-guide"></div>
+    </div>
+  </div>
+
+  <!-- Design System Floating Evaluation Toolbar -->
+  <div class="fixed bottom-4 right-4 z-50 flex flex-wrap items-center gap-2 bg-[#021033]/95 backdrop-blur-md text-white px-3.5 py-2.5 rounded-xl border border-[#EDD549]/60 shadow-2xl">
+    <span class="text-xs text-[#EDD549] hidden sm:inline-flex items-center gap-1.5 pr-2 border-r border-[#3A5087]">
+      <i data-lucide="layers" class="w-4 h-4"></i>
+      Sprint IV • DS
+    </span>
+    <button onclick="toggleGridOverlay()" id="btn-toggle-grid" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#132654] hover:bg-[#3A5087] text-white border border-[#7589BA]/40 flex items-center gap-1.5 transition cursor-pointer" title="Alternar sobreposição da Grid de 4 Colunas">
+      <i data-lucide="columns-4" class="w-3.5 h-3.5 text-[#EDD549]"></i>
+      <span id="grid-btn-label">Grid 4 Col: OFF</span>
+    </button>
+    <button onclick="toggleViewportMode()" id="btn-toggle-viewport" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#132654] hover:bg-[#3A5087] text-white border border-[#7589BA]/40 flex items-center gap-1.5 transition cursor-pointer" title="Alternar entre Desktop (1440px) e Mobile (390px)">
+      <i data-lucide="smartphone" id="viewport-icon" class="w-3.5 h-3.5 text-[#EDD549]"></i>
+      <span id="viewport-btn-label">Modo Mobile (390px)</span>
+    </button>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- Global Feedback Banner (RFN04 / Etapa 4 - Action Confirmation) -->
+    <div id="global-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-xl bg-[#132654] text-white border-2 border-[#EDD549] rounded-xl px-4 py-3.5 shadow-2xl flex items-start justify-between gap-3 fade-in" role="alert">
+      <div class="flex items-start gap-3">
+        <div class="mt-0.5 bg-[#EDD549] text-[#021033] rounded-full p-1 shrink-0">
+          <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <p id="toast-title" class="text-base text-[#EDD549]">Ação concluída com sucesso!</p>
+          <p id="toast-message" class="text-sm text-[#E6E8ED] mt-0.5"></p>
+        </div>
+      </div>
+      <button onclick="hideToast()" class="text-[#DBDBDB] hover:text-white p-1 rounded-lg" aria-label="Fechar aviso">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- =====================================================================
+         GLOBAL HEADER (Navegação Superior Consistente - RFN02)
+         ===================================================================== -->
+    <header class="bg-[#021033] text-white border-b border-[#3A5087] sticky top-0 z-40 shadow-md">
+      <div class="raven-container py-3.5 flex items-center justify-between gap-4">
+        
+        <!-- Brand Logo with Raven Crest -->
+        <button onclick="navigateTo('T01')" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none">
+          <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-[#EDD549] bg-[#132654] shrink-0 shadow-md group-hover:scale-105 transition-transform">
+            <!-- Raven Emblem Image -->
+            <img 
+              src="ravenshelf_brasao.png" 
+              alt="Brasão RavenShelf - Corvo sobre livros" 
+              class="w-full h-full object-contain"
+              onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-[#132654] text-[#EDD549]\'><svg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'M16 7h.01\'/><path d=\'M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20\'/><path d=\'m20 7 2 .5-2 .5\'/><path d=\'M10 18v3\'/><path d=\'M14 17.75V21\'/><path d=\'M7 18a6 6 0 0 0 3.84-10.61\'/></svg></div>';"
+            />
+          </div>
+          <div>
+            <span class="text-2xl tracking-tight text-white block leading-none">RavenShelf</span>
+            <span class="text-xs text-[#EDD549] tracking-wide block mt-0.5">Pelotas • RS</span>
+          </div>
+        </button>
+
+        <!-- Primary Navigation Links (Desktop) -->
+        <nav class="desktop-only-nav hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Menu Principal">
+          <button onclick="navigateTo('T01')" data-nav="T01" class="nav-link px-3 py-2 rounded-lg text-[15px] transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="home" class="w-4 h-4"></i> Início
+          </button>
+          <button onclick="navigateTo('T02')" data-nav="T02" class="nav-link px-3 py-2 rounded-lg text-[15px] transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Catálogo
+          </button>
+          <button onclick="navigateTo('T07')" data-nav="T07" class="nav-link px-3 py-2 rounded-lg text-[15px] transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="calendar" class="w-4 h-4"></i> Eventos e clubes
+          </button>
+          <button onclick="navigateTo('T10')" data-nav="T10" class="nav-link px-3 py-2 rounded-lg text-[15px] transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Sebos e livrarias
+          </button>
+          <button onclick="navigateTo('T13')" data-nav="T13" class="nav-link px-3 py-2 rounded-lg text-[15px] transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="message-square" class="w-4 h-4"></i> Comunidade
+          </button>
+        </nav>
+
+        <!-- Action Buttons (Right) -->
+        <div class="desktop-only-nav hidden lg:flex items-center gap-2.5">
+          <button onclick="navigateTo('T15')" class="px-4 py-2 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition flex items-center gap-2 shadow-sm cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Publicar obra
+          </button>
+          <button onclick="navigateTo('T17')" data-nav="T17" class="nav-link px-3.5 py-2 rounded-lg border border-[#7589BA] hover:border-[#EDD549] text-white text-sm transition flex items-center gap-2 cursor-pointer">
+            <i data-lucide="user" class="w-4 h-4 text-[#EDD549]"></i>
+            Minha conta
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button onclick="toggleMobileMenu()" class="mobile-only-btn lg:hidden inline-flex items-center justify-center p-2.5 rounded-lg bg-[#132654] text-white border border-[#3A5087] hover:border-[#EDD549]" aria-label="Abrir menu de navegação">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Collapsible Navigation Drawer (RFN01) -->
+      <div id="mobile-menu" class="hidden bg-[#132654] border-t border-[#3A5087] px-4 py-4 space-y-2">
+        <button onclick="navigateTo('T01'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#3A5087] text-white flex items-center gap-2.5 text-base">
+          <i data-lucide="home" class="w-4 h-4 text-[#EDD549]"></i> Início
+        </button>
+        <button onclick="navigateTo('T02'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#3A5087] text-white flex items-center gap-2.5 text-base">
+          <i data-lucide="book-open" class="w-4 h-4 text-[#EDD549]"></i> Catálogo e obras
+        </button>
+        <button onclick="navigateTo('T07'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#3A5087] text-white flex items-center gap-2.5 text-base">
+          <i data-lucide="calendar" class="w-4 h-4 text-[#EDD549]"></i> Eventos e clubes
+        </button>
+        <button onclick="navigateTo('T10'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#3A5087] text-white flex items-center gap-2.5 text-base">
+          <i data-lucide="map-pin" class="w-4 h-4 text-[#EDD549]"></i> Sebos e livrarias
+        </button>
+        <button onclick="navigateTo('T13'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#3A5087] text-white flex items-center gap-2.5 text-base">
+          <i data-lucide="message-square" class="w-4 h-4 text-[#EDD549]"></i> Comunidade e fórum
+        </button>
+        <div class="pt-2 border-t border-[#3A5087] grid grid-cols-2 gap-2">
+          <button onclick="navigateTo('T15'); toggleMobileMenu()" class="px-3 py-2.5 rounded-lg bg-[#1F0CED] text-white text-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Publicar obra
+          </button>
+          <button onclick="navigateTo('T17'); toggleMobileMenu()" class="px-3 py-2.5 rounded-lg bg-[#021033] border border-[#EDD549] text-white text-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="user" class="w-4 h-4 text-[#EDD549]"></i> Minha conta
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN DYNAMIC CONTENT AREA (Screens T01 to T22)
+         ===================================================================== -->
+    <main id="main-content" class="flex-1">
+      <!-- Rendered dynamically via JavaScript -->
+    </main>
+
+    <!-- =====================================================================
+         GLOBAL FOOTER
+         ===================================================================== -->
+    <footer class="bg-[#132654] text-white border-t border-[#3A5087] mt-16">
+      <div class="raven-container py-10">
+        <div class="responsive-4col grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <!-- Col 1: Brand -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full overflow-hidden border border-[#EDD549] bg-[#021033] shrink-0">
+                <img 
+                  src="ravenshelf_brasao.png" 
+                  alt="Brasão RavenShelf" 
+                  class="w-full h-full object-contain"
+                  onerror="this.style.display='none'"
+                />
+              </div>
+              <span class="text-xl text-white">RavenShelf</span>
+            </div>
+            <p class="text-sm text-[#DBDBDB] leading-relaxed">
+              Sua próxima leitura começa aqui. Conectando leitores, autores independentes e sebos históricos de Pelotas/RS.
+            </p>
+          </div>
+
+          <!-- Col 2: Navegação -->
+          <div>
+            <h3 class="text-base text-[#EDD549] mb-3">Explorar Plataforma</h3>
+            <ul class="space-y-2 text-sm text-[#E6E8ED]">
+              <li><button onclick="navigateTo('T02')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Catálogo de Obras Locais</button></li>
+              <li><button onclick="navigateTo('T07')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Agenda de Eventos e Clubes</button></li>
+              <li><button onclick="navigateTo('T10')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Guia de Sebos em Pelotas</button></li>
+              <li><button onclick="navigateTo('T13')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Fórum & Mural de Trocas</button></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Participação -->
+          <div>
+            <h3 class="text-base text-[#EDD549] mb-3">Para Escritores e Leitores</h3>
+            <ul class="space-y-2 text-sm text-[#E6E8ED]">
+              <li><button onclick="navigateTo('T15')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Publicar obra independente</button></li>
+              <li><button onclick="navigateTo('T17')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Painel da Minha Conta</button></li>
+              <li><button onclick="navigateTo('T18')" class="hover:text-[#EDD549] underline-offset-4 hover:underline cursor-pointer">Entrar ou Criar Perfil</button></li>
+            </ul>
+          </div>
+
+          <!-- Col 4: Localização & Projeto -->
+          <div>
+            <h3 class="text-base text-[#EDD549] mb-3">Pelotas Conecta</h3>
+            <p class="text-sm text-[#DBDBDB] leading-relaxed">
+              Iniciativa cultural dedicada ao fomento da literatura local no extremo sul gaúcho.
+            </p>
+            <div class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#021033] border border-[#ADA787]/40 text-xs text-[#EDD549]">
+              <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+              Identidade Corvinal • Slabo 27px
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-[#3A5087]/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#B3B3B3]">
+          <div class="flex flex-col gap-1 text-center sm:text-left">
+            <p>© 2026 RavenShelf — Pelotas, Rio Grande do Sul. Todos os direitos reservados.</p>
+            <p class="text-[11px] text-[#DBDBDB]">Nomes de autores, usuários, lugares, eventos e publicações apresentados no protótipo são fictícios e usados apenas para fins ilustrativos.</p>
+          </div>
+          <p id="screen-indicator" class="text-[#EDD549]">Tela atual: T01 — Página Inicial</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DIALOG (Detalhes de Obra T06 / Localização Sebo T12 / Sucesso)
+       ===================================================================== -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-[#021033]/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white border-2 border-[#ADA787] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in">
+      <div class="bg-[#021033] text-white px-6 py-4 flex items-center justify-between border-b border-[#3A5087]">
+        <div class="flex items-center gap-2">
+          <span id="modal-badge" class="px-2.5 py-0.5 rounded bg-[#625D99] text-white text-xs">Detalhes</span>
+          <h3 id="modal-title" class="text-xl text-white">Título do Modal</h3>
+        </div>
+        <button onclick="closeModal()" class="text-[#DBDBDB] hover:text-[#EDD549] p-1 rounded-lg cursor-pointer" aria-label="Fechar janela">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 text-[#021033]">
+        <!-- Dynamic modal content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION STATE & INTERACTIVE LOGIC
+       ===================================================================== -->
+  <script>
+    // --- MOCK DATA FOR PELOTAS LITERARY ECOSYSTEM ---
+    const BOOKS_DATA = [
+      {
+        id: 'b1',
+        title: 'O Jardim das Horas',
+        author: 'Ana Martins',
+        genre: 'Romance',
+        neighborhood: 'Centro',
+        rating: '4.8',
+        reviewsCount: 34,
+        year: '2025',
+        coverBg: 'from-[#132654] to-[#625D99]',
+        synopsis: 'Uma jovem retorna à histórica cidade de Pelotas onde cresceu e encontra, nas cartas guardadas de sua avó perto da Praça Coronel Pedro Osório, uma história que atravessa gerações.',
+        availability: 'Disponível para leitura digital e troca presencial'
+      },
+      {
+        id: 'b2',
+        title: 'Entre Margens do São Gonçalo',
+        author: 'Lucas Reis',
+        genre: 'Poesia',
+        neighborhood: 'Laranjal',
+        rating: '4.6',
+        reviewsCount: 19,
+        year: '2024',
+        coverBg: 'from-[#021033] to-[#3A5087]',
+        synopsis: 'Coletânea de poemas inspirados nas manhãs de neblina da Praia do Laranjal, nas charqueadas e nos encontros boêmios dos cafés pelotenses.',
+        availability: 'Edição independente impressa'
+      },
+      {
+        id: 'b3',
+        title: 'A Casa de Papel e Bronze',
+        author: 'Beatriz Lima',
+        genre: 'Fantasia',
+        neighborhood: 'Três Vendas',
+        rating: '4.9',
+        reviewsCount: 52,
+        year: '2026',
+        coverBg: 'from-[#3A5087] to-[#1F0CED]',
+        synopsis: 'Nos porões de uma antiga biblioteca do século XIX em Pelotas, um aprendiz descobre manuscritos encantados que guardam os segredos dos antigos cronistas.',
+        availability: 'Leitura gratuita na plataforma'
+      },
+      {
+        id: 'b4',
+        title: 'Caminhos do Sul',
+        author: 'Pedro Alves',
+        genre: 'Contos',
+        neighborhood: 'Porto',
+        rating: '4.5',
+        reviewsCount: 27,
+        year: '2024',
+        coverBg: 'from-[#6E6B59] to-[#132654]',
+        synopsis: 'Doze contos urbanos ambientados entre os armazéns históricos do Porto e as ruas arborizadas da princesa do sul.',
+        availability: 'Disponível para troca'
+      },
+      {
+        id: 'b5',
+        title: 'Crônicas do Mercado Central',
+        author: 'Rosamaria Montibeller',
+        genre: 'Crônicas',
+        neighborhood: 'Centro',
+        rating: '4.7',
+        reviewsCount: 41,
+        year: '2025',
+        coverBg: 'from-[#625D99] to-[#021033]',
+        synopsis: 'Histórias cotidianas, cafés compartilhados e personagens inesquecíveis que cruzam a torre do relógio do Mercado Central.',
+        availability: 'Edição física e e-book'
+      },
+      {
+        id: 'b6',
+        title: 'Mistério na Baronesa',
+        author: 'Gabriel Guimarães',
+        genre: 'Suspense',
+        neighborhood: 'Areal',
+        rating: '4.8',
+        reviewsCount: 29,
+        year: '2026',
+        coverBg: 'from-[#021033] to-[#6E6B59]',
+        synopsis: 'Durante uma feira literária noturna no Parque da Baronesa, o desaparecimento de um livro raro mobiliza um clube de jovens investigadores.',
+        availability: 'Disponível para leitura'
+      }
+    ];
+
+    const EVENTS_DATA = [
+      {
+        id: 'e1',
+        day: '05',
+        month: 'DEZ',
+        time: '18h30',
+        title: 'Clube de Leitura: Clássicos e Fantasia',
+        type: 'Clube de Leitura',
+        location: 'Biblioteca Pública Pelotense — Praça Cel. Pedro Osório, Centro',
+        price: 'Gratuito',
+        spots: '14 vagas restantes',
+        rsvp: false
+      },
+      {
+        id: 'e2',
+        day: '12',
+        month: 'DEZ',
+        time: '16h00',
+        title: 'Sarau Poético & Microfone Aberto',
+        type: 'Sarau',
+        location: 'Mercado Central de Pelotas — Largo Edmar Fetter, Centro',
+        price: 'Gratuito',
+        spots: 'Entrada livre',
+        rsvp: false
+      },
+      {
+        id: 'e3',
+        day: '18',
+        month: 'DEZ',
+        time: '19h00',
+        title: 'Lançamento Coletivo: Autores do Laranjal',
+        type: 'Lançamento',
+        location: 'Café Literário Orla — Av. Antônio Augusto Assumpção, Laranjal',
+        price: 'Gratuito',
+        spots: '22 vagas restantes',
+        rsvp: false
+      },
+      {
+        id: 'e4',
+        day: '21',
+        month: 'DEZ',
+        time: '10h00',
+        title: 'Feira de Troca de Livros e Zines',
+        type: 'Feira Literária',
+        location: 'Parque da Baronesa — Av. Domingos de Almeida, Areal',
+        price: 'Gratuito',
+        spots: 'Aberto ao público',
+        rsvp: false
+      }
+    ];
+
+    const SEBOS_DATA = [
+      {
+        id: 's1',
+        name: 'Sebo Entre Páginas',
+        type: 'Sebo',
+        category: 'Sebo • Livros usados e raros',
+        neighborhood: 'Centro',
+        address: 'Rua XV de Novembro, 642 — Centro, Pelotas/RS',
+        hours: 'Segunda a sexta, das 9h às 18h30 • Sábado, das 9h às 13h',
+        specialty: 'Literatura brasileira, história do RS, edições esgotadas e quadrinhos.',
+        acceptsTrade: true
+      },
+      {
+        id: 's2',
+        name: 'Livraria do Centro & Café',
+        type: 'Café Literário',
+        category: 'Café Literário & Livraria',
+        neighborhood: 'Centro',
+        address: 'Rua Félix da Cunha, 718 — Centro, Pelotas/RS',
+        hours: 'Segunda a sábado, das 10h às 19h',
+        specialty: 'Autores independentes de Pelotas, poesia contemporânea e espaço para leitura.',
+        acceptsTrade: false
+      },
+      {
+        id: 's3',
+        name: 'Alfarrábio Pelotense',
+        type: 'Sebo',
+        category: 'Sebo Histórico',
+        neighborhood: 'Porto',
+        address: 'Rua Conde de Porto Alegre, 310 — Porto, Pelotas/RS',
+        hours: 'Terça a sábado, das 10h às 18h',
+        specialty: 'Obras acadêmicas, clássicos universais, vinis e revistas antigas.',
+        acceptsTrade: true
+      },
+      {
+        id: 's4',
+        name: 'Livraria Horizonte Sul',
+        type: 'Livraria Independente',
+        category: 'Livraria Independente',
+        neighborhood: 'Laranjal',
+        address: 'Av. Espírito Santo, 450 — Laranjal, Pelotas/RS',
+        hours: 'Quarta a domingo, das 11h às 19h',
+        specialty: 'Ficção, romances, literatura infantil e troca de livros de verão.',
+        acceptsTrade: true
+      },
+      {
+        id: 's5',
+        name: 'Estante do Fragata',
+        type: 'Sebo',
+        category: 'Sebo Comunitário',
+        neighborhood: 'Fragata',
+        address: 'Av. Duque de Caxias, 512 — Fragata, Pelotas/RS',
+        hours: 'Segunda a sexta, das 9h30 às 18h',
+        specialty: 'Romances policiais, ficção científica, didáticos e literatura juvenil.',
+        acceptsTrade: true
+      },
+      {
+        id: 's6',
+        name: 'Café & Letras Três Vendas',
+        type: 'Café Literário',
+        category: 'Café Literário',
+        neighborhood: 'Três Vendas',
+        address: 'Av. Fernando Osório, 1280 — Três Vendas, Pelotas/RS',
+        hours: 'Terça a domingo, das 14h às 20h',
+        specialty: 'Clubes de leitura semanais, cafés especiais e estante colaborativa.',
+        acceptsTrade: true
+      },
+      {
+        id: 's7',
+        name: 'Livraria da Baronesa',
+        type: 'Livraria Independente',
+        category: 'Livraria Independente',
+        neighborhood: 'Areal',
+        address: 'Av. Domingos de Almeida, 890 — Areal, Pelotas/RS',
+        hours: 'Segunda a sábado, das 10h às 18h30',
+        specialty: 'Crônicas gaúchas, artes, poesia local e lançamentos independentes.',
+        acceptsTrade: false
+      }
+    ];
+
+    let FORUM_POSTS = [
+      {
+        id: 'p1',
+        authorName: 'Ana Martins',
+        handle: '@anamartins_pel',
+        avatarInitials: 'AM',
+        timeAgo: 'há 25 min',
+        tag: 'Pedido de Indicação',
+        title: 'Indicações de fantasia brasileira ou autores aqui de Pelotas?',
+        body: 'Pessoal, terminei "A Casa de Papel e Bronze" da Beatriz Lima e fiquei fascinada pela ambientação histórica na nossa cidade! Alguém recomenda outras obras de fantasia ou realismo mágico escritas por autores da região?',
+        likes: 18,
+        liked: false,
+        expanded: true,
+        comments: [
+          {
+            id: 'c101',
+            authorName: 'Lucas Reis',
+            handle: '@lucaspoesia',
+            timeAgo: 'há 14 min',
+            text: 'Ana, dá uma olhada nos contos do Pedro Alves ("Caminhos do Sul")! Tem vários elementos de mistério nos armazéns antigos do Porto.'
+          },
+          {
+            id: 'c102',
+            authorName: 'Beatriz Lima',
+            handle: '@beatriz_escreve',
+            timeAgo: 'há 6 min',
+            text: 'Muito obrigada pelo carinho, Ana! No sábado vai ter encontro lá no Café Literário da Félix da Cunha para falarmos sobre escrita fantástica no RS.'
+          }
+        ]
+      },
+      {
+        id: 'p2',
+        authorName: 'Pedro Alves',
+        handle: '@pedroalves_sul',
+        avatarInitials: 'PA',
+        timeAgo: 'há 2 horas',
+        tag: 'Opinião de Leitura',
+        title: 'Relendo "Crônicas do Mercado Central" tomando café na Praça Pedro Osório',
+        body: 'É incrível como a Rosamaria Montibeller consegue capturar a atmosfera das manhãs de inverno em Pelotas. Cada crônica parece uma conversa real na fila da padaria ou nos bancos da praça. Nota 5/5 fácil!',
+        likes: 31,
+        liked: true,
+        expanded: false,
+        comments: [
+          {
+            id: 'c103',
+            authorName: 'Rosamaria Montibeller',
+            handle: '@rosamaria_cronista',
+            timeAgo: 'há 1 hora',
+            text: 'Fico emocionada demais lendo isso, Pedro! A ideia do livro nasceu exatamente observando o movimento perto do relógio do Mercado.'
+          }
+        ]
+      },
+      {
+        id: 'p3',
+        authorName: 'Gabriel Guimarães',
+        handle: '@gabriel_leitor',
+        avatarInitials: 'GG',
+        timeAgo: 'há 5 horas',
+        tag: 'Debate Literário',
+        title: 'Qual o melhor sebo em Pelotas para garimpar edições antigas de Machado de Assis?',
+        body: 'Estou montando uma coleção clássica e queria saber onde vocês costumam encontrar edições bem conservadas com preço justo aqui pela cidade (Centro, Porto ou Fragata).',
+        likes: 24,
+        liked: false,
+        expanded: false,
+        comments: [
+          {
+            id: 'c104',
+            authorName: 'Marina Souza',
+            handle: '@marinasouza',
+            timeAgo: 'há 3 horas',
+            text: 'No Sebo Entre Páginas (XV de Novembro) e no Alfarrábio Pelotense (no Porto) sempre encontro ótimas edições antigas!'
+          }
+        ]
+      }
+    ];
+
+    let TRADE_BOOKS = [
+      {
+        id: 't1',
+        title: 'Dom Casmurro',
+        author: 'Machado de Assis',
+        mode: 'TROCA',
+        condition: 'Bom estado (sem grifos)',
+        neighborhood: 'Centro, Pelotas',
+        owner: 'Marina Souza',
+        requested: false
+      },
+      {
+        id: 't2',
+        title: 'O Pequeno Príncipe',
+        author: 'Antoine de Saint-Exupéry',
+        mode: 'DOAÇÃO',
+        condition: 'Ótimo estado',
+        neighborhood: 'Três Vendas, Pelotas',
+        owner: 'Lucas Reis',
+        requested: false
+      },
+      {
+        id: 't3',
+        title: 'Memórias Póstumas de Brás Cubas',
+        author: 'Machado de Assis',
+        mode: 'TROCA',
+        condition: 'Estado de novo',
+        neighborhood: 'Areal, Pelotas',
+        owner: 'Ana Martins',
+        requested: false
+      },
+      {
+        id: 't4',
+        title: 'A Hora da Estrela',
+        author: 'Clarice Lispector',
+        mode: 'DOAÇÃO',
+        condition: 'Bom estado',
+        neighborhood: 'Porto, Pelotas',
+        owner: 'Pedro Alves',
+        requested: false
+      }
+    ];
+
+    // --- GLOBAL STATE ---
+    const state = {
+      currentScreen: 'T01',
+      publishingTab: 'obra',
+      searchQuery: '',
+      selectedGenre: 'Todos',
+      catalogSort: 'destaques',
+      seboSearchQuery: '',
+      selectedSeboNeighborhood: 'Todos',
+      selectedSeboType: 'Todos',
+      communityTab: 'forum', // 'forum' | 'trocas'
+      forumTagFilter: 'Todos',
+      forumSort: 'recentes',
+      tradeFilterMode: 'Todos',
+      isLoggedIn: true,
+      userName: 'Marina Souza',
+      userHandle: '@marinasouza',
+      userEmail: 'marina@exemplo.com'
+    };
+
+    const SCREEN_NAMES = {
+      'T01': 'T01 — Página Inicial',
+      'T02': 'T02 / T04 — Catálogo e Obras Locais',
+      'T07': 'T07 / T08 — Eventos e Clubes Literários',
+      'T10': 'T10 / T11 — Sebos e Livrarias de Pelotas',
+      'T13': 'T13 / T16 — Comunidade (Fórum & Mural de Trocas)',
+      'T15': 'T15 — Publicar obra / Guia independente',
+      'T19': 'T19 — Anunciar livro para troca ou doação',
+      'T17': 'T17 — Minha Conta (Painel do Usuário)',
+      'T18': 'T18 — Cadastro e Login'
+    };
+
+    // --- NAVIGATION & UI CONTROLS ---
+    function navigateTo(screenId, presetSearch = null) {
+      state.currentScreen = screenId;
+      if (presetSearch !== null) {
+        state.searchQuery = presetSearch;
+      }
+      renderScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      const navButtons = document.querySelectorAll('.nav-link');
+      navButtons.forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === state.currentScreen || (state.currentScreen === 'T18' && target === 'T17')) {
+          btn.classList.add('bg-[#132654]', 'text-[#EDD549]', 'border', 'border-[#EDD549]/50');
+          btn.classList.remove('text-white', 'hover:bg-[#132654]');
+        } else {
+          btn.classList.remove('bg-[#132654]', 'text-[#EDD549]', 'border', 'border-[#EDD549]/50');
+          btn.classList.add('text-white', 'hover:bg-[#132654]');
+        }
+      });
+
+      const indicator = document.getElementById('screen-indicator');
+      if (indicator) {
+        indicator.textContent = `Tela atual: ${SCREEN_NAMES[state.currentScreen] || state.currentScreen}`;
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function toggleGridOverlay() {
+      const overlay = document.getElementById('grid-overlay');
+      const label = document.getElementById('grid-btn-label');
+      const isActive = overlay.classList.toggle('active');
+      label.textContent = isActive ? 'Grid 4 Col: ON' : 'Grid 4 Col: OFF';
+    }
+
+    function toggleViewportMode() {
+      const body = document.body;
+      const label = document.getElementById('viewport-btn-label');
+      const icon = document.getElementById('viewport-icon');
+      const isMobile = body.classList.toggle('mobile-preview-mode');
+      
+      if (isMobile) {
+        label.textContent = 'Modo Desktop (1440px)';
+        icon.setAttribute('data-lucide', 'monitor');
+      } else {
+        label.textContent = 'Modo Mobile (390px)';
+        icon.setAttribute('data-lucide', 'smartphone');
+      }
+      lucide.createIcons();
+    }
+
+    // --- TOAST FEEDBACK (RFN04 / Etapa 4) ---
+    let toastTimeout;
+    function showToast(title, message) {
+      const toast = document.getElementById('global-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 5000);
+    }
+
+    function hideToast() {
+      document.getElementById('global-toast').classList.add('hidden');
+    }
+
+    // --- MODAL CONTROLS ---
+    function openModal(badge, title, htmlContent) {
+      document.getElementById('modal-badge').textContent = badge;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('app-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.add('hidden');
+    }
+
+    // --- SPECIFIC INTERACTIVE ACTIONS ---
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const input = document.getElementById('hero-search-input');
+      const query = input ? input.value.trim() : '';
+      navigateTo('T02', query);
+    }
+
+    function openBookDetails(bookId) {
+      const book = BOOKS_DATA.find(b => b.id === bookId);
+      if (!book) return;
+
+      openModal('T06 • Detalhes da Obra', book.title, `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="rounded-xl bg-gradient-to-br ${book.coverBg} p-6 text-white flex flex-col justify-between min-h-[220px] border border-[#ADA787] shadow-inner">
+            <span class="px-2.5 py-1 rounded bg-[#EDD549] text-[#021033] text-xs w-fit">${book.genre}</span>
+            <div>
+              <p class="text-lg leading-snug">${book.title}</p>
+              <p class="text-xs text-[#E6E8ED] mt-1">${book.author}</p>
+            </div>
+          </div>
+          <div class="sm:col-span-2 space-y-4">
+            <div>
+              <p class="text-sm text-[#6E6B59]">Por <strong class="text-[#021033]">${book.author}</strong> • Bairro ${book.neighborhood} • ${book.year}</p>
+              <div class="flex items-center gap-1.5 mt-1.5 text-sm">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#021033] text-[#EDD549]">
+                  <i data-lucide="star" class="w-3.5 h-3.5 fill-[#EDD549]"></i> ${book.rating} / 5
+                </span>
+                <span class="text-[#6E6B59]">(${book.reviewsCount} avaliações da comunidade)</span>
+              </div>
+            </div>
+            <p class="text-base text-[#021033] leading-relaxed">${book.synopsis}</p>
+            <div class="p-3 rounded-lg bg-[#E6E8ED] border border-[#ADA787] text-sm text-[#132654] flex items-center gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-[#1F0CED] shrink-0"></i>
+              <span>${book.availability}</span>
+            </div>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="closeModal(); showToast('Adicionado à sua estante!', 'A obra \\'${book.title}\\' foi salva em Minha Conta > Perfil de Leitor.')" class="px-4 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Salvar na estante
+              </button>
+              <button onclick="closeModal(); navigateTo('T13')" class="px-4 py-2.5 rounded-lg border border-[#625D99] text-[#625D99] hover:bg-[#625D99] hover:text-white text-sm flex items-center gap-2 transition cursor-pointer">
+                <i data-lucide="repeat" class="w-4 h-4"></i> Buscar exemplar para troca
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleRsvp(eventId) {
+      const ev = EVENTS_DATA.find(e => e.id === eventId);
+      if (!ev) return;
+      ev.rsvp = !ev.rsvp;
+      renderScreen();
+      if (ev.rsvp) {
+        showToast(
+          'Presença confirmada no evento!',
+          `Sua inscrição para "${ev.title}" (${ev.day}/${ev.month} às ${ev.time}) foi registrada em Minha Conta.`
+        );
+      } else {
+        showToast('Inscrição cancelada', `Você cancelou sua presença em "${ev.title}".`);
+      }
+    }
+
+    function openSeboDetails(seboId) {
+      const sebo = SEBOS_DATA.find(s => s.id === seboId);
+      if (!sebo) return;
+
+      openModal('T12 • Detalhes e Localização', sebo.name, `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#625D99] text-white text-xs">${sebo.category}</span>
+            ${sebo.acceptsTrade ? '<span class="px-3 py-1 rounded-full bg-[#EDD549] text-[#021033] text-xs">Aceita troca de livros</span>' : ''}
+          </div>
+          
+          <div class="rounded-xl bg-[#021033] text-white p-5 border border-[#3A5087] space-y-2">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="map-pin" class="w-5 h-5 text-[#EDD549] shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-base text-white">${sebo.address}</p>
+                <p class="text-xs text-[#DBDBDB] mt-0.5">Bairro: ${sebo.neighborhood} — Pelotas/RS</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5 pt-2 border-t border-[#3A5087]">
+              <i data-lucide="clock" class="w-5 h-5 text-[#EDD549] shrink-0 mt-0.5"></i>
+              <p class="text-sm text-[#E6E8ED]">${sebo.hours}</p>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-base text-[#021033] mb-1">Acervo e Especialidade</h4>
+            <p class="text-sm text-[#6E6B59] leading-relaxed">${sebo.specialty}</p>
+          </div>
+
+          <!-- Stylized Map Placeholder -->
+          <div class="rounded-xl bg-[#E6E8ED] border border-[#ADA787] p-6 text-center space-y-2">
+            <i data-lucide="map" class="w-8 h-8 text-[#3A5087] mx-auto"></i>
+            <p class="text-sm text-[#021033]">Mapa ilustrativo — Região ${sebo.neighborhood}, Pelotas/RS</p>
+            <p class="text-xs text-[#6E6B59]">Ponto de referência próximo ao transporte coletivo municipal.</p>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button onclick="closeModal(); showToast('Rota copiada!', 'Endereço de ${sebo.name} pronto para abrir no seu aplicativo de mapas.')" class="px-4 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm flex items-center gap-2 cursor-pointer">
+              <i data-lucide="navigation" class="w-4 h-4"></i> Traçar rota
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function requestTrade(tradeId) {
+      const item = TRADE_BOOKS.find(t => t.id === tradeId);
+      if (!item) return;
+      item.requested = true;
+      renderScreen();
+      showToast(
+        'Interesse enviado ao leitor!',
+        `Enviamos uma mensagem para ${item.owner} sobre o livro "${item.title}". Combine a entrega em local público de Pelotas.`
+      );
+    }
+
+    function resetCatalogFilters() {
+      state.searchQuery = '';
+      state.selectedGenre = 'Todos';
+      state.catalogSort = 'destaques';
+      renderScreen();
+    }
+
+    function resetSeboFilters() {
+      state.seboSearchQuery = '';
+      state.selectedSeboNeighborhood = 'Todos';
+      state.selectedSeboType = 'Todos';
+      renderScreen();
+    }
+
+    function handleCreateForumPost(e) {
+      e.preventDefault();
+      const tagInput = document.getElementById('forum-new-tag');
+      const titleInput = document.getElementById('forum-new-title');
+      const bodyInput = document.getElementById('forum-new-body');
+      const errTitle = document.getElementById('err-forum-title');
+      const errBody = document.getElementById('err-forum-body');
+
+      let hasError = false;
+      titleInput.classList.remove('border-red-600', 'border-2');
+      bodyInput.classList.remove('border-red-600', 'border-2');
+      errTitle.classList.add('hidden');
+      errBody.classList.add('hidden');
+
+      if (!titleInput.value.trim()) {
+        titleInput.classList.add('border-red-600', 'border-2');
+        errTitle.classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (!bodyInput.value.trim()) {
+        bodyInput.classList.add('border-red-600', 'border-2');
+        errBody.classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      const initials = state.userName
+        .split(' ')
+        .map(n => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+
+      FORUM_POSTS.unshift({
+        id: 'p' + Date.now(),
+        authorName: state.userName,
+        handle: state.userHandle,
+        avatarInitials: initials || 'MS',
+        timeAgo: 'agora mesmo',
+        tag: tagInput.value,
+        title: titleInput.value.trim(),
+        body: bodyInput.value.trim(),
+        likes: 1,
+        liked: true,
+        expanded: true,
+        comments: []
+      });
+
+      state.forumTagFilter = 'Todos';
+      renderScreen();
+      showToast('Discussão publicada!', 'Sua opinião já está no topo do feed da comunidade de Pelotas.');
+    }
+
+    function toggleLikePost(postId) {
+      const post = FORUM_POSTS.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderScreen();
+    }
+
+    function toggleCommentsPost(postId) {
+      const post = FORUM_POSTS.find(p => p.id === postId);
+      if (!post) return;
+      post.expanded = !post.expanded;
+      renderScreen();
+    }
+
+    function handleAddComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
+      if (!input || !input.value.trim()) return;
+
+      const post = FORUM_POSTS.find(p => p.id === postId);
+      if (!post) return;
+
+      post.comments.push({
+        id: 'c' + Date.now(),
+        authorName: state.userName,
+        handle: state.userHandle,
+        timeAgo: 'agora mesmo',
+        text: input.value.trim()
+      });
+      post.expanded = true;
+      renderScreen();
+      showToast('Comentário adicionado!', 'Sua resposta foi publicada na discussão.');
+    }
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('pub-title');
+      const authorInput = document.getElementById('pub-author');
+      const modeInput = document.getElementById('pub-mode');
+      const conditionInput = document.getElementById('pub-condition');
+      const neighborhoodInput = document.getElementById('pub-neighborhood');
+
+      const titleError = document.getElementById('err-pub-title');
+      const authorError = document.getElementById('err-pub-author');
+
+      let hasError = false;
+
+      // Clear previous errors
+      titleInput.classList.remove('border-red-600', 'border-2');
+      authorInput.classList.remove('border-red-600', 'border-2');
+      titleError.classList.add('hidden');
+      authorError.classList.add('hidden');
+
+      if (!titleInput.value.trim()) {
+        titleInput.classList.add('border-red-600', 'border-2');
+        titleError.classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (!authorInput.value.trim()) {
+        authorInput.classList.add('border-red-600', 'border-2');
+        authorError.classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (hasError) {
+        return;
+      }
+
+      // Add to trade list
+      TRADE_BOOKS.unshift({
+        id: 't' + Date.now(),
+        title: titleInput.value.trim(),
+        author: authorInput.value.trim(),
+        mode: modeInput.value.toUpperCase(),
+        condition: conditionInput.value,
+        neighborhood: neighborhoodInput.value,
+        owner: state.userName,
+        requested: false
+      });
+
+      navigateTo('T13');
+      showToast(
+        'Anúncio publicado com sucesso!',
+        `O livro "${titleInput.value.trim()}" já está visível no Mural de Trocas de Pelotas.`
+      );
+    }
+
+    // --- SCREEN RENDERERS ---
+
+    function renderT01Home() {
+      return `
+        <div class="fade-in">
+          <!-- Hero Section (Dark Ravenclaw Navy #021033) -->
+          <section class="bg-[#021033] text-white py-12 lg:py-16 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <div class="max-w-3xl space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#132654] border border-[#EDD549]/50 text-xs text-[#EDD549] tracking-wider uppercase">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  Uma comunidade para quem lê e escreve em Pelotas
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                  Encontre sua próxima história.
+                </h1>
+                <p class="text-base sm:text-lg text-[#E6E8ED] leading-relaxed">
+                  Descubra obras de autores independentes pelotenses, participe de clubes de leitura e encontre sebos perto de você.
+                </p>
+
+                <!-- Search Form (RFN05 / RFN06) -->
+                <form onsubmit="handleHeroSearch(event)" class="pt-2 flex flex-col sm:flex-row gap-3">
+                  <div class="relative flex-1">
+                    <i data-lucide="search" class="w-5 h-5 text-[#6E6B59] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                      id="hero-search-input"
+                      type="text" 
+                      aria-label="Busque por título, autor ou gênero"
+                      placeholder="Busque por título, autor local ou gênero..." 
+                      class="w-full h-12 pl-11 pr-4 rounded-lg bg-white text-[#021033] placeholder-[#6E6B59] border border-[#ADA787] text-base"
+                    />
+                  </div>
+                  <button type="submit" class="h-12 px-7 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-base transition flex items-center justify-center gap-2 shadow-lg cursor-pointer shrink-0">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    Buscar
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 1: Eventos Próximos (4-Column Grid) -->
+          <section class="raven-container pt-12">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-2xl sm:text-3xl text-[#021033]">Eventos próximos em Pelotas</h2>
+                <p class="text-sm text-[#6E6B59] mt-1">Encontros presenciais, saraus e clubes de leitura ativos na cidade.</p>
+              </div>
+              <button onclick="navigateTo('T07')" class="text-sm text-[#1F0CED] hover:underline underline-offset-4 flex items-center gap-1 cursor-pointer">
+                Ver agenda completa <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="responsive-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${EVENTS_DATA.map(ev => `
+                <article class="bg-white border border-[#ADA787] rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-1 rounded-md bg-[#EDD549] text-[#021033] text-xs font-normal tracking-wide">
+                        ${ev.day} ${ev.month} • ${ev.time}
+                      </span>
+                      <span class="px-2 py-0.5 rounded bg-[#625D99] text-white text-xs">${ev.type}</span>
+                    </div>
+                    <h3 class="text-lg text-[#021033] leading-snug mb-2">${ev.title}</h3>
+                    <p class="text-xs text-[#6E6B59] flex items-start gap-1.5 leading-relaxed">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#3A5087] shrink-0 mt-0.5"></i>
+                      <span>${ev.location}</span>
+                    </p>
+                  </div>
+                  <div class="pt-4 mt-4 border-t border-[#E6E8ED]">
+                    <button onclick="navigateTo('T07')" class="w-full py-2 px-3 rounded-lg bg-[#132654] hover:bg-[#1F0CED] text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                      Explorar evento <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Section 2: Leituras em Destaque (4-Column Grid matching Wireframe T01) -->
+          <section class="raven-container pt-14">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-2xl sm:text-3xl text-[#021033]">Leituras em destaque</h2>
+                <p class="text-sm text-[#6E6B59] mt-1">Obras escritas por autores independentes da nossa região.</p>
+              </div>
+              <button onclick="navigateTo('T02')" class="text-sm text-[#1F0CED] hover:underline underline-offset-4 flex items-center gap-1 cursor-pointer">
+                Ver catálogo completo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="responsive-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${BOOKS_DATA.slice(0, 4).map(book => `
+                <article class="bg-white border border-[#ADA787] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition">
+                  <div>
+                    <!-- Book Cover Visual -->
+                    <div class="h-44 bg-gradient-to-br ${book.coverBg} p-4 flex flex-col justify-between text-white relative">
+                      <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded bg-[#625D99] text-white text-xs border border-white/20">${book.genre}</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#021033]/80 text-[#EDD549] text-xs">
+                          <i data-lucide="star" class="w-3 h-3 fill-[#EDD549]"></i> ${book.rating}
+                        </span>
+                      </div>
+                      <p class="text-base leading-snug drop-shadow">${book.title}</p>
+                    </div>
+
+                    <div class="p-4">
+                      <h3 class="text-lg text-[#021033] leading-snug">${book.title}</h3>
+                      <p class="text-sm text-[#6E6B59] mt-0.5">${book.author}</p>
+                      <p class="text-xs text-[#3A5087] mt-1 flex items-center gap-1">
+                        <i data-lucide="feather" class="w-3 h-3"></i> Autor(a) de Pelotas • ${book.year}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="px-4 pb-4">
+                    <button onclick="openBookDetails('${book.id}')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                      <i data-lucide="book-open" class="w-4 h-4"></i> Ver obra
+                    </button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Section 3: Sebos & Comunidade Banner -->
+          <section class="raven-container pt-14">
+            <div class="responsive-2col grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-[#132654] text-white rounded-2xl p-6 sm:p-8 border border-[#3A5087] flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <span class="inline-flex items-center gap-1.5 text-xs text-[#EDD549] uppercase tracking-wider">
+                    <i data-lucide="store" class="w-4 h-4"></i> Guia Local
+                  </span>
+                  <h3 class="text-2xl text-white">Histórias também têm endereço</h3>
+                  <p class="text-sm text-[#E6E8ED] leading-relaxed">
+                    Mapeamos os sebos históricos e livrarias independentes do Centro, Porto e Laranjal para você garimpar raridades.
+                  </p>
+                </div>
+                <div>
+                  <button onclick="navigateTo('T10')" class="px-5 py-2.5 rounded-lg bg-[#EDD549] hover:bg-[#e2c734] text-[#021033] text-sm transition inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i> Explorar sebos por bairro
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white text-[#021033] rounded-2xl p-6 sm:p-8 border-2 border-[#ADA787] flex flex-col justify-between space-y-4">
+                <div class="space-y-2">
+                  <span class="inline-flex items-center gap-1.5 text-xs text-[#625D99] uppercase tracking-wider">
+                    <i data-lucide="message-square" class="w-4 h-4"></i> Comunidade Literária
+                  </span>
+                  <h3 class="text-2xl text-[#021033]">Debata livros e troque exemplares</h3>
+                  <p class="text-sm text-[#6E6B59] leading-relaxed">
+                    Participe do fórum de discussões com leitores de Pelotas, peça indicações e anuncie livros no mural de trocas.
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <button onclick="state.communityTab = 'forum'; navigateTo('T13')" class="px-5 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="messages-square" class="w-4 h-4"></i> Abrir fórum de discussões
+                  </button>
+                  <button onclick="state.communityTab = 'trocas'; navigateTo('T13')" class="px-5 py-2.5 rounded-lg border border-[#625D99] text-[#625D99] hover:bg-[#625D99] hover:text-white text-sm transition inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="repeat" class="w-4 h-4"></i> Mural de trocas
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderT02Catalog() {
+      const genres = ['Todos', 'Romance', 'Poesia', 'Crônicas', 'Fantasia', 'Contos', 'Suspense'];
+
+      let filteredBooks = BOOKS_DATA.filter(book => {
+        const matchesQuery = !state.searchQuery || 
+          book.title.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+          book.author.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+          book.genre.toLowerCase().includes(state.searchQuery.toLowerCase());
+        const matchesGenre = state.selectedGenre === 'Todos' || book.genre === state.selectedGenre;
+        return matchesQuery && matchesGenre;
+      });
+
+      if (state.catalogSort === 'avaliacao') {
+        filteredBooks = [...filteredBooks].sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
+      } else if (state.catalogSort === 'recentes') {
+        filteredBooks = [...filteredBooks].sort((a, b) => parseInt(b.year) - parseInt(a.year));
+      }
+
+      return `
+        <div class="fade-in">
+          <!-- Page Header -->
+          <div class="bg-[#021033] text-white py-8 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                <span>/</span>
+                <span class="text-[#E6E8ED]">Catálogo e Obras</span>
+              </nav>
+              <h1 class="text-3xl text-white">Catálogo de Obras Locais</h1>
+              <p class="text-sm text-[#DBDBDB] mt-1">Navegue por livros independentes, gêneros literários e autores de Pelotas/RS.</p>
+            </div>
+          </div>
+
+          <!-- 4-Column Structural Grid: 1 Column Sidebar Filters + 3 Columns Content -->
+          <div class="raven-container pt-8">
+            <div class="responsive-catalog-grid grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+              
+              <!-- Column 1: Filters Sidebar (Sem filtro de bairro — movido para Sebos e Livrarias) -->
+              <aside class="bg-white border border-[#ADA787] rounded-xl p-5 space-y-5 shadow-sm">
+                <div class="flex items-center justify-between border-b border-[#E6E8ED] pb-3">
+                  <h2 class="text-lg text-[#021033] flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#1F0CED]"></i> Filtros do Acervo
+                  </h2>
+                  <button onclick="resetCatalogFilters()" class="text-xs text-[#625D99] hover:underline cursor-pointer">Limpar</button>
+                </div>
+
+                <!-- Search Input -->
+                <div>
+                  <label for="cat-search" class="block text-sm text-[#021033] mb-1.5">Título ou autor(a)</label>
+                  <div class="relative">
+                    <input 
+                      id="cat-search"
+                      type="text" 
+                      value="${state.searchQuery}"
+                      oninput="state.searchQuery = this.value; renderScreen(); document.getElementById('cat-search').focus();"
+                      placeholder="Ex: Ana Martins..."
+                      class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] text-sm text-[#021033]"
+                    />
+                  </div>
+                </div>
+
+                <!-- Genre Filter -->
+                <div>
+                  <label for="cat-genre" class="block text-sm text-[#021033] mb-1.5">Gênero literário</label>
+                  <select 
+                    id="cat-genre"
+                    onchange="state.selectedGenre = this.value; renderScreen();"
+                    class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] bg-white text-sm text-[#021033]"
+                  >
+                    ${genres.map(g => `<option value="${g}" ${state.selectedGenre === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- Sort Order -->
+                <div>
+                  <label for="cat-sort" class="block text-sm text-[#021033] mb-1.5">Ordenar obras por</label>
+                  <select 
+                    id="cat-sort"
+                    onchange="state.catalogSort = this.value; renderScreen();"
+                    class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] bg-white text-sm text-[#021033]"
+                  >
+                    <option value="destaques" ${state.catalogSort === 'destaques' ? 'selected' : ''}>Destaques de Pelotas</option>
+                    <option value="avaliacao" ${state.catalogSort === 'avaliacao' ? 'selected' : ''}>Melhor avaliação</option>
+                    <option value="recentes" ${state.catalogSort === 'recentes' ? 'selected' : ''}>Lançamentos mais recentes</option>
+                  </select>
+                </div>
+
+                <!-- Highlight Box: Local Authors -->
+                <div class="p-3.5 rounded-lg bg-[#021033] text-white border border-[#EDD549]/60 space-y-1.5">
+                  <p class="text-xs text-[#EDD549] flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i> Literatura Pelotense
+                  </p>
+                  <p class="text-xs text-[#E6E8ED] leading-relaxed">
+                    Todas as obras acima são de escritores independentes ativos em Pelotas/RS.
+                  </p>
+                </div>
+              </aside>
+
+              <!-- Columns 2, 3, 4: Books Grid or Empty State -->
+              <div class="lg:col-span-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <p class="text-sm text-[#6E6B59]">
+                    <strong class="text-[#021033]">${filteredBooks.length}</strong> ${filteredBooks.length === 1 ? 'obra encontrada' : 'obras encontradas'}
+                  </p>
+                  <span class="text-xs px-2.5 py-1 rounded bg-[#132654] text-[#EDD549]">Autores Independentes • Pelotas/RS</span>
+                </div>
+
+                ${filteredBooks.length === 0 ? `
+                  <div class="bg-white border-2 border-[#ADA787] rounded-2xl p-10 text-center space-y-4 shadow-sm">
+                    <div class="w-12 h-12 rounded-full bg-[#EDD549]/30 text-[#021033] flex items-center justify-center mx-auto border border-[#EDD549]">
+                      <i data-lucide="search-x" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl text-[#021033]">Nenhum livro encontrado para os filtros selecionados</h3>
+                    <p class="text-sm text-[#6E6B59] max-w-md mx-auto">
+                      Tente buscar por outro título, alterar o gênero literário ou limpar os filtros ativos para ver todo o acervo.
+                    </p>
+                    <button onclick="resetCatalogFilters()" class="px-5 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm inline-flex items-center gap-2 cursor-pointer">
+                      <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Limpar filtros
+                    </button>
+                  </div>
+                ` : `
+                  <div class="responsive-3col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filteredBooks.map(book => `
+                      <article class="bg-white border border-[#ADA787] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition">
+                        <div>
+                          <div class="h-40 bg-gradient-to-br ${book.coverBg} p-4 flex flex-col justify-between text-white">
+                            <div class="flex items-center justify-between">
+                              <span class="px-2.5 py-0.5 rounded bg-[#625D99] text-white text-xs">${book.genre}</span>
+                              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#021033]/80 text-[#EDD549] text-xs">
+                                <i data-lucide="star" class="w-3 h-3 fill-[#EDD549]"></i> ${book.rating}
+                              </span>
+                            </div>
+                            <p class="text-base leading-snug">${book.title}</p>
+                          </div>
+                          <div class="p-4">
+                            <h3 class="text-lg text-[#021033] leading-snug">${book.title}</h3>
+                            <p class="text-sm text-[#6E6B59] mt-0.5">${book.author}</p>
+                            <p class="text-xs text-[#3A5087] mt-1 flex items-center gap-1">
+                              <i data-lucide="feather" class="w-3 h-3"></i> Publicação ${book.year} • ${book.reviewsCount} avaliações
+                            </p>
+                          </div>
+                        </div>
+                        <div class="px-4 pb-4">
+                          <button onclick="openBookDetails('${book.id}')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="eye" class="w-4 h-4"></i> Ver detalhes da obra
+                          </button>
+                        </div>
+                      </article>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderT07Events() {
+      return `
+        <div class="fade-in">
+          <div class="bg-[#021033] text-white py-8 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                <span>/</span>
+                <span class="text-[#E6E8ED]">Eventos e Clubes</span>
+              </nav>
+              <h1 class="text-3xl text-white">Agenda Literária de Pelotas</h1>
+              <p class="text-sm text-[#DBDBDB] mt-1">Participe de clubes de leitura, saraus e lançamentos presenciais na cidade.</p>
+            </div>
+          </div>
+
+          <div class="raven-container pt-8">
+            <div class="responsive-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${EVENTS_DATA.map(ev => `
+                <article class="bg-white border border-[#ADA787] rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                  <div class="space-y-3">
+                    <!-- Golden Date Block (Design System Spec) -->
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="bg-[#EDD549] text-[#021033] px-3 py-1.5 rounded-lg text-center leading-tight">
+                        <span class="text-lg block">${ev.day}</span>
+                        <span class="text-[11px] uppercase tracking-wider block">${ev.month}</span>
+                      </div>
+                      <div class="text-right">
+                        <span class="px-2.5 py-0.5 rounded bg-[#625D99] text-white text-xs block">${ev.type}</span>
+                        <span class="text-xs text-[#6E6B59] mt-1 block">${ev.time} • ${ev.price}</span>
+                      </div>
+                    </div>
+
+                    <h3 class="text-lg text-[#021033] leading-snug pt-1">${ev.title}</h3>
+                    
+                    <p class="text-xs text-[#6E6B59] flex items-start gap-1.5 leading-relaxed">
+                      <i data-lucide="map-pin" class="w-4 h-4 text-[#1F0CED] shrink-0 mt-0.5"></i>
+                      <span>${ev.location}</span>
+                    </p>
+
+                    <p class="text-xs text-[#3A5087] flex items-center gap-1.5">
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                      <span>${ev.spots}</span>
+                    </p>
+                  </div>
+
+                  <div class="pt-4 mt-4 border-t border-[#E6E8ED]">
+                    <button 
+                      onclick="toggleRsvp('${ev.id}')" 
+                      class="w-full py-2.5 px-3 rounded-lg text-sm transition flex items-center justify-center gap-2 cursor-pointer ${
+                        ev.rsvp 
+                          ? 'bg-[#132654] text-[#EDD549] border border-[#EDD549]' 
+                          : 'bg-[#1F0CED] hover:bg-[#1608B5] text-white'
+                      }"
+                    >
+                      <i data-lucide="${ev.rsvp ? 'check-circle-2' : 'calendar-check'}" class="w-4 h-4"></i>
+                      ${ev.rsvp ? 'Presença Confirmada' : 'Confirmar presença'}
+                    </button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderT10Sebos() {
+      const neighborhoods = ['Todos', 'Centro', 'Porto', 'Laranjal', 'Fragata', 'Três Vendas', 'Areal'];
+      const types = ['Todos', 'Sebo', 'Livraria Independente', 'Café Literário'];
+
+      const filteredSebos = SEBOS_DATA.filter(sebo => {
+        const matchesQuery = !state.seboSearchQuery ||
+          sebo.name.toLowerCase().includes(state.seboSearchQuery.toLowerCase()) ||
+          sebo.specialty.toLowerCase().includes(state.seboSearchQuery.toLowerCase()) ||
+          sebo.address.toLowerCase().includes(state.seboSearchQuery.toLowerCase());
+        const matchesNeighborhood = state.selectedSeboNeighborhood === 'Todos' || sebo.neighborhood === state.selectedSeboNeighborhood;
+        const matchesType = state.selectedSeboType === 'Todos' || sebo.type === state.selectedSeboType;
+        return matchesQuery && matchesNeighborhood && matchesType;
+      });
+
+      return `
+        <div class="fade-in">
+          <div class="bg-[#021033] text-white py-8 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                <span>/</span>
+                <span class="text-[#E6E8ED]">Sebos e Livrarias</span>
+              </nav>
+              <h1 class="text-3xl text-white">Sebos e Livrarias de Pelotas</h1>
+              <p class="text-sm text-[#DBDBDB] mt-1">Filtre por bairro de Pelotas e descubra os espaços físicos que mantêm viva a literatura local.</p>
+            </div>
+          </div>
+
+          <!-- 4-Column Structural Grid: 1 Column Sidebar (Bairro + Tipo + Busca) + 3 Columns Establishments -->
+          <div class="raven-container pt-8">
+            <div class="responsive-catalog-grid grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+              
+              <!-- Column 1: Filters Sidebar with Bairro de Pelotas -->
+              <aside class="bg-white border border-[#ADA787] rounded-xl p-5 space-y-5 shadow-sm">
+                <div class="flex items-center justify-between border-b border-[#E6E8ED] pb-3">
+                  <h2 class="text-lg text-[#021033] flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-[#1F0CED]"></i> Filtrar Locais
+                  </h2>
+                  <button onclick="resetSeboFilters()" class="text-xs text-[#625D99] hover:underline cursor-pointer">Limpar</button>
+                </div>
+
+                <!-- Search by name or specialty -->
+                <div>
+                  <label for="sebo-search" class="block text-sm text-[#021033] mb-1.5">Nome ou acervo</label>
+                  <input 
+                    id="sebo-search"
+                    type="text" 
+                    value="${state.seboSearchQuery}"
+                    oninput="state.seboSearchQuery = this.value; renderScreen(); document.getElementById('sebo-search').focus();"
+                    placeholder="Ex: raros, poesia, XV..."
+                    class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] text-sm text-[#021033]"
+                  />
+                </div>
+
+                <!-- Bairro de Pelotas Filter (Moved from Catalog to here!) -->
+                <div>
+                  <label for="sebo-neighborhood" class="block text-sm text-[#021033] mb-1.5">Bairro de Pelotas</label>
+                  <select 
+                    id="sebo-neighborhood"
+                    onchange="state.selectedSeboNeighborhood = this.value; renderScreen();"
+                    class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] bg-white text-sm text-[#021033]"
+                  >
+                    ${neighborhoods.map(n => `<option value="${n}" ${state.selectedSeboNeighborhood === n ? 'selected' : ''}>${n}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- Type Filter -->
+                <div>
+                  <label for="sebo-type" class="block text-sm text-[#021033] mb-1.5">Tipo de espaço</label>
+                  <select 
+                    id="sebo-type"
+                    onchange="state.selectedSeboType = this.value; renderScreen();"
+                    class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] bg-white text-sm text-[#021033]"
+                  >
+                    ${types.map(t => `<option value="${t}" ${state.selectedSeboType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                  </select>
+                </div>
+              </aside>
+
+              <!-- Columns 2-4: Filtered Sebos & Bookstores -->
+              <div class="lg:col-span-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <p class="text-sm text-[#6E6B59]">
+                    <strong class="text-[#021033]">${filteredSebos.length}</strong> ${filteredSebos.length === 1 ? 'estabelecimento encontrado' : 'estabelecimentos encontrados'}
+                    ${state.selectedSeboNeighborhood !== 'Todos' ? ` no bairro <strong class="text-[#021033]">${state.selectedSeboNeighborhood}</strong>` : ''}
+                  </p>
+                  <span class="text-xs px-2.5 py-1 rounded bg-[#132654] text-[#EDD549]">Pelotas • RS</span>
+                </div>
+
+                ${filteredSebos.length === 0 ? `
+                  <div class="bg-white border-2 border-[#ADA787] rounded-2xl p-10 text-center space-y-4 shadow-sm">
+                    <div class="w-12 h-12 rounded-full bg-[#EDD549]/30 text-[#021033] flex items-center justify-center mx-auto border border-[#EDD549]">
+                      <i data-lucide="map-pin-off" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl text-[#021033]">Nenhum sebo ou livraria encontrado neste filtro</h3>
+                    <p class="text-sm text-[#6E6B59] max-w-md mx-auto">
+                      Tente selecionar outro bairro de Pelotas ou redefinir os filtros para visualizar todos os estabelecimentos cadastrados.
+                    </p>
+                    <button onclick="resetSeboFilters()" class="px-5 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm inline-flex items-center gap-2 cursor-pointer">
+                      <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Mostrar todos os bairros
+                    </button>
+                  </div>
+                ` : `
+                  <div class="responsive-3col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filteredSebos.map(sebo => `
+                      <article class="bg-white border border-[#ADA787] rounded-xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition">
+                        <div>
+                          <div class="h-32 bg-[#132654] p-4 flex flex-col justify-between text-white border-b border-[#ADA787]">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="px-2.5 py-0.5 rounded bg-[#EDD549] text-[#021033] text-xs font-normal">${sebo.neighborhood}</span>
+                              <span class="px-2 py-0.5 rounded bg-[#625D99] text-white text-[11px]">${sebo.type}</span>
+                            </div>
+                            <p class="text-lg leading-snug">${sebo.name}</p>
+                          </div>
+                          <div class="p-4 space-y-2.5">
+                            <p class="text-sm text-[#021033] flex items-start gap-1.5 leading-snug">
+                              <i data-lucide="map-pin" class="w-4 h-4 text-[#1F0CED] shrink-0 mt-0.5"></i>
+                              <span>${sebo.address}</span>
+                            </p>
+                            <p class="text-xs text-[#6E6B59] flex items-start gap-1.5">
+                              <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                              <span>${sebo.hours}</span>
+                            </p>
+                            <p class="text-xs text-[#3A5087] leading-relaxed pt-1 border-t border-[#E6E8ED]">
+                              ${sebo.specialty}
+                            </p>
+                          </div>
+                        </div>
+                        <div class="px-4 pb-4">
+                          <button onclick="openSeboDetails('${sebo.id}')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="map" class="w-4 h-4"></i> Ver localização (T12)
+                          </button>
+                        </div>
+                      </article>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderT13Community() {
+      const forumTags = ['Todos', 'Opinião de Leitura', 'Pedido de Indicação', 'Autores de Pelotas', 'Debate Literário'];
+
+      let filteredPosts = FORUM_POSTS.filter(post => 
+        state.forumTagFilter === 'Todos' || post.tag === state.forumTagFilter
+      );
+
+      if (state.forumSort === 'curtidos') {
+        filteredPosts = [...filteredPosts].sort((a, b) => b.likes - a.likes);
+      }
+
+      const filteredTrades = TRADE_BOOKS.filter(item => 
+        state.tradeFilterMode === 'Todos' || item.mode === state.tradeFilterMode
+      );
+
+      return `
+        <div class="fade-in">
+          <!-- Community Header with Sub-navigation Tabs (Fórum & Discussões vs Mural de Trocas) -->
+          <div class="bg-[#021033] text-white pt-8 pb-6 border-b border-[#3A5087]">
+            <div class="raven-container space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                    <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                    <span>/</span>
+                    <span class="text-[#E6E8ED]">Comunidade</span>
+                  </nav>
+                  <h1 class="text-3xl text-white">Comunidade Literária de Pelotas</h1>
+                  <p class="text-sm text-[#DBDBDB] mt-1">Compartilhe resenhas, peça indicações de autores locais e troque livros com leitores da cidade.</p>
+                  <p class="text-xs text-[#EDD549] mt-2 italic">Aviso: nomes de autores, usuários, lugares, eventos e publicações exibidos nesta demonstração são fictícios e meramente ilustrativos.</p>
+                </div>
+
+                ${state.communityTab === 'trocas' ? `
+                  <button onclick="navigateTo('T19')" class="px-5 py-2.5 rounded-lg bg-[#EDD549] hover:bg-[#e2c734] text-[#021033] text-sm flex items-center gap-2 shadow cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Anunciar livro para troca
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Internal Tabs Switcher -->
+              <div class="flex flex-wrap gap-2 pt-1" role="tablist" aria-label="Seções da Comunidade">
+                <button 
+                  role="tab"
+                  aria-selected="${state.communityTab === 'forum'}"
+                  onclick="state.communityTab = 'forum'; renderScreen();"
+                  class="px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 cursor-pointer ${
+                    state.communityTab === 'forum'
+                      ? 'bg-[#EDD549] text-[#021033] shadow-md'
+                      : 'bg-[#132654] text-white border border-[#3A5087] hover:border-[#EDD549]'
+                  }"
+                >
+                  <i data-lucide="messages-square" class="w-4 h-4"></i>
+                  Fórum e Discussões (${FORUM_POSTS.length})
+                </button>
+                <button 
+                  role="tab"
+                  aria-selected="${state.communityTab === 'trocas'}"
+                  onclick="state.communityTab = 'trocas'; renderScreen();"
+                  class="px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2 cursor-pointer ${
+                    state.communityTab === 'trocas'
+                      ? 'bg-[#EDD549] text-[#021033] shadow-md'
+                      : 'bg-[#132654] text-white border border-[#3A5087] hover:border-[#EDD549]'
+                  }"
+                >
+                  <i data-lucide="repeat" class="w-4 h-4"></i>
+                  Mural de Troca de Livros (${TRADE_BOOKS.length})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${state.communityTab === 'forum' ? `
+            <!-- ===============================================================
+                 TAB 1: FÓRUM E DISCUSSÕES (Estilo Reddit / Twitter Literário)
+                 4-Column Grid: 3 Columns Main Feed + 1 Column Community Guidelines & Tags
+                 =============================================================== -->
+            <div class="raven-container pt-8">
+              <div class="responsive-catalog-grid grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+                
+                <!-- Columns 1-3: Create Post Composer + Interactive Discussion Feed -->
+                <div class="lg:col-span-3 space-y-6">
+                  
+                  <!-- Composer Card -->
+                  <section class="bg-white border-2 border-[#ADA787] rounded-2xl p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                      <div class="w-10 h-10 rounded-full bg-[#021033] text-[#EDD549] border border-[#EDD549] flex items-center justify-center text-sm shrink-0">
+                        MS
+                      </div>
+                      <div>
+                        <h2 class="text-lg text-[#021033] leading-none">Iniciar uma nova discussão</h2>
+                        <p class="text-xs text-[#6E6B59] mt-1">Publicando como <strong class="text-[#021033]">${state.userName}</strong> (${state.userHandle})</p>
+                      </div>
+                    </div>
+
+                    <form onsubmit="handleCreateForumPost(event)" novalidate class="space-y-4">
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label for="forum-new-tag" class="block text-sm text-[#021033] mb-1">Categoria / Tag</label>
+                          <select id="forum-new-tag" class="w-full h-10 px-3 rounded-lg border border-[#6E6B59] bg-white text-sm text-[#021033]">
+                            <option value="Opinião de Leitura">Opinião de Leitura</option>
+                            <option value="Pedido de Indicação">Pedido de Indicação</option>
+                            <option value="Autores de Pelotas">Autores de Pelotas</option>
+                            <option value="Debate Literário">Debate Literário</option>
+                          </select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                          <label for="forum-new-title" class="block text-sm text-[#021033] mb-1">
+                            Título da publicação <span class="text-red-600">*</span>
+                          </label>
+                          <input 
+                            id="forum-new-title"
+                            type="text"
+                            placeholder="Ex: Alguém já leu os contos novos lançados na Feira do Livro?"
+                            class="w-full h-10 px-3.5 rounded-lg border border-[#6E6B59] text-sm text-[#021033]"
+                          />
+                          <p id="err-forum-title" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Escreva um título para sua discussão.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label for="forum-new-body" class="block text-sm text-[#021033] mb-1">
+                          Sua opinião, dúvida ou indicação <span class="text-red-600">*</span>
+                        </label>
+                        <textarea 
+                          id="forum-new-body"
+                          rows="3"
+                          placeholder="Compartilhe suas impressões sobre um livro, peça sugestões de leitura ou indique um autor pelotense..."
+                          class="w-full p-3.5 rounded-lg border border-[#6E6B59] text-sm text-[#021033]"
+                        ></textarea>
+                        <p id="err-forum-body" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1">
+                          <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Escreva o conteúdo da sua publicação antes de enviar.
+                        </p>
+                      </div>
+
+                      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <span class="text-xs text-[#6E6B59] flex items-center gap-1.5">
+                          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#625D99]"></i>
+                          Sinalize spoilers caso comente o final de alguma obra.
+                        </span>
+                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm transition flex items-center gap-2 shadow cursor-pointer">
+                          <i data-lucide="send" class="w-4 h-4"></i> Publicar no fórum
+                        </button>
+                      </div>
+                    </form>
+                  </section>
+
+                  <!-- Filter & Sort Bar -->
+                  <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#ADA787] rounded-xl px-4 py-3">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${forumTags.map(tag => `
+                        <button 
+                          onclick="state.forumTagFilter = '${tag}'; renderScreen();"
+                          class="px-3 py-1 rounded-lg text-xs transition cursor-pointer ${
+                            state.forumTagFilter === tag
+                              ? 'bg-[#021033] text-[#EDD549]'
+                              : 'bg-[#E6E8ED] text-[#021033] hover:bg-[#ADA787]/40'
+                          }"
+                        >
+                          ${tag}
+                        </button>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <label for="forum-sort" class="text-xs text-[#6E6B59]">Ordenar:</label>
+                      <select 
+                        id="forum-sort"
+                        onchange="state.forumSort = this.value; renderScreen();"
+                        class="h-8 px-2.5 rounded-lg border border-[#6E6B59] bg-white text-xs text-[#021033]"
+                      >
+                        <option value="recentes" ${state.forumSort === 'recentes' ? 'selected' : ''}>Mais recentes</option>
+                        <option value="curtidos" ${state.forumSort === 'curtidos' ? 'selected' : ''}>Mais curtidos</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Discussion Threads Feed -->
+                  <div class="space-y-4">
+                    ${filteredPosts.map(post => `
+                      <article class="bg-white border border-[#ADA787] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                        <!-- Post Header (Twitter/Reddit style author bar) -->
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-[#132654] text-[#EDD549] border border-[#3A5087] flex items-center justify-center text-sm shrink-0">
+                              ${post.avatarInitials}
+                            </div>
+                            <div>
+                              <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-base text-[#021033]">${post.authorName}</span>
+                                <span class="text-xs text-[#6E6B59]">${post.handle}</span>
+                                <span class="text-xs text-[#6E6B59]">• ${post.timeAgo}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <span class="px-2.5 py-1 rounded-md text-xs ${
+                            post.tag === 'Pedido de Indicação' 
+                              ? 'bg-[#EDD549] text-[#021033]' 
+                              : 'bg-[#625D99] text-white'
+                          }">
+                            ${post.tag}
+                          </span>
+                        </div>
+
+                        <!-- Post Content -->
+                        <div class="space-y-2">
+                          <h3 class="text-xl text-[#021033] leading-snug">${post.title}</h3>
+                          <p class="text-base text-[#021033]/90 leading-relaxed">${post.body}</p>
+                        </div>
+
+                        <!-- Post Action Bar (Like + Expand Comments) -->
+                        <div class="pt-3 border-t border-[#E6E8ED] flex flex-wrap items-center gap-3">
+                          <button 
+                            onclick="toggleLikePost('${post.id}')"
+                            class="px-3.5 py-1.5 rounded-lg text-sm transition flex items-center gap-1.5 cursor-pointer ${
+                              post.liked
+                                ? 'bg-[#1F0CED] text-white'
+                                : 'bg-[#E6E8ED] hover:bg-[#ADA787]/40 text-[#021033]'
+                            }"
+                          >
+                            <i data-lucide="heart" class="w-4 h-4 ${post.liked ? 'fill-white' : ''}"></i>
+                            <span>${post.likes} ${post.likes === 1 ? 'curtida' : 'curtidas'}</span>
+                          </button>
+
+                          <button 
+                            onclick="toggleCommentsPost('${post.id}')"
+                            class="px-3.5 py-1.5 rounded-lg bg-[#E6E8ED] hover:bg-[#ADA787]/40 text-[#021033] text-sm transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <i data-lucide="message-circle" class="w-4 h-4 text-[#3A5087]"></i>
+                            <span>${post.comments.length} ${post.comments.length === 1 ? 'comentário' : 'comentários'}</span>
+                            <i data-lucide="${post.expanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 ml-0.5"></i>
+                          </button>
+                        </div>
+
+                        <!-- Expandable Comments Section -->
+                        ${post.expanded ? `
+                          <div class="bg-[#E6E8ED]/70 border border-[#ADA787]/70 rounded-xl p-4 space-y-4">
+                            ${post.comments.length > 0 ? `
+                              <div class="space-y-3">
+                                ${post.comments.map(c => `
+                                  <div class="bg-white border border-[#ADA787]/60 rounded-lg p-3.5 space-y-1">
+                                    <div class="flex items-center justify-between text-xs">
+                                      <div>
+                                        <strong class="text-[#021033]">${c.authorName}</strong>
+                                        <span class="text-[#6E6B59] ml-1">${c.handle}</span>
+                                      </div>
+                                      <span class="text-[#6E6B59]">${c.timeAgo}</span>
+                                    </div>
+                                    <p class="text-sm text-[#021033] leading-relaxed">${c.text}</p>
+                                  </div>
+                                `).join('')}
+                              </div>
+                            ` : `
+                              <p class="text-xs text-[#6E6B59]">Ainda não há comentários nesta discussão. Seja o primeiro a responder!</p>
+                            `}
+
+                            <!-- Add Reply Form -->
+                            <form onsubmit="handleAddComment(event, '${post.id}')" class="flex flex-col sm:flex-row gap-2">
+                              <input 
+                                id="comment-input-${post.id}"
+                                type="text"
+                                aria-label="Escreva um comentário nesta discussão"
+                                placeholder="Escreva sua resposta ou indicação de livro..."
+                                class="flex-1 h-10 px-3.5 rounded-lg bg-white border border-[#6E6B59] text-sm text-[#021033]"
+                              />
+                              <button type="submit" class="h-10 px-4 rounded-lg bg-[#132654] hover:bg-[#1F0CED] text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                                <i data-lucide="corner-down-right" class="w-4 h-4"></i> Responder
+                              </button>
+                            </form>
+                          </div>
+                        ` : ''}
+                      </article>
+                    `).join('')}
+                  </div>
+
+                </div>
+
+                <!-- Column 4: Sidebar Community Guidelines (Matching Wireframe T16) -->
+                <aside class="space-y-5">
+                  <div class="bg-[#021033] text-white border-2 border-[#EDD549] rounded-2xl p-5 space-y-4 shadow-md">
+                    <div class="flex items-center gap-2 text-[#EDD549]">
+                      <i data-lucide="shield-check" class="w-5 h-5"></i>
+                      <h2 class="text-lg">Uma conversa para todos</h2>
+                    </div>
+                    <ul class="space-y-3 text-sm text-[#E6E8ED]">
+                      <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>
+                        <span>Respeite diferentes opiniões literárias e leituras.</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>
+                        <span>Sinalize spoilers antes de revelar trechos importantes.</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>
+                        <span>Valorize e indique autores independentes de Pelotas.</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <i data-lucide="check" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>
+                        <span>Evite divulgar dados pessoais nos comentários.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="bg-white border border-[#ADA787] rounded-2xl p-5 space-y-3">
+                    <h3 class="text-base text-[#021033]">Tem um livro para trocar?</h3>
+                    <p class="text-xs text-[#6E6B59] leading-relaxed">
+                      Além de conversar sobre livros, você pode anunciar exemplares para troca ou doação no mural da comunidade.
+                    </p>
+                    <button onclick="state.communityTab = 'trocas'; renderScreen();" class="w-full py-2 px-3 rounded-lg border border-[#625D99] text-[#625D99] hover:bg-[#625D99] hover:text-white text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                      <i data-lucide="repeat" class="w-4 h-4"></i> Ir para Mural de Trocas
+                    </button>
+                  </div>
+                </aside>
+
+              </div>
+            </div>
+          ` : `
+            <!-- ===============================================================
+                 TAB 2: MURAL DE TROCA DE LIVROS (T14)
+                 =============================================================== -->
+            <div class="raven-container pt-8">
+              <!-- Mode Filter Tabs -->
+              <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="inline-flex rounded-lg bg-white p-1 border border-[#ADA787]">
+                  ${['Todos', 'TROCA', 'DOAÇÃO'].map(mode => `
+                    <button 
+                      onclick="state.tradeFilterMode = '${mode}'; renderScreen();"
+                      class="px-4 py-1.5 rounded-md text-sm transition cursor-pointer ${
+                        state.tradeFilterMode === mode 
+                          ? 'bg-[#021033] text-[#EDD549]' 
+                          : 'text-[#021033] hover:bg-[#E6E8ED]'
+                      }"
+                    >
+                      ${mode === 'Todos' ? 'Todos os anúncios' : mode}
+                    </button>
+                  `).join('')}
+                </div>
+                <p class="text-xs text-[#6E6B59] flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-[#3A5087]"></i>
+                  Combine entregas em locais públicos (ex: Mercado Central ou Bibliotecas).
+                </p>
+              </div>
+
+              <div class="responsive-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                ${filteredTrades.map(item => `
+                  <article class="bg-white border border-[#ADA787] rounded-xl p-5 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded text-xs ${
+                          item.mode === 'TROCA' 
+                            ? 'bg-[#625D99] text-white' 
+                            : 'bg-[#EDD549] text-[#021033]'
+                        }">${item.mode}</span>
+                        <span class="text-xs text-[#6E6B59]">Por ${item.owner}</span>
+                      </div>
+
+                      <div class="h-28 rounded-lg bg-[#132654] text-white p-3 flex items-center justify-center text-center border border-[#3A5087]">
+                        <p class="text-base">${item.title}</p>
+                      </div>
+
+                      <div>
+                        <h3 class="text-lg text-[#021033] leading-snug">${item.title}</h3>
+                        <p class="text-xs text-[#6E6B59]">${item.author}</p>
+                      </div>
+
+                      <div class="text-xs text-[#3A5087] space-y-1 pt-1">
+                        <p class="flex items-center gap-1.5"><i data-lucide="check-square" class="w-3.5 h-3.5"></i> ${item.condition}</p>
+                        <p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${item.neighborhood}</p>
+                      </div>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-[#E6E8ED]">
+                      <button 
+                        onclick="requestTrade('${item.id}')"
+                        ${item.requested ? 'disabled' : ''}
+                        class="w-full py-2 px-3 rounded-lg text-sm transition flex items-center justify-center gap-1.5 ${
+                          item.requested 
+                            ? 'bg-[#E6E8ED] text-[#6E6B59] border border-[#ADA787] cursor-not-allowed' 
+                            : 'bg-[#1F0CED] hover:bg-[#1608B5] text-white cursor-pointer'
+                        }"
+                      >
+                        <i data-lucide="${item.requested ? 'check' : 'message-circle'}" class="w-4 h-4"></i>
+                        ${item.requested ? 'Interesse registrado' : 'Tenho interesse'}
+                      </button>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+
+    // --- PUBLICAÇÃO DE OBRAS: NOVO FLUXO ---
+    function renderT15Publish() {
+      const publishingTab = state.publishingTab || 'obra';
+      return `
+        <div class="fade-in">
+          <section class="bg-[#021033] text-white py-9 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                <span>/</span><span class="text-[#E6E8ED]">Publicar</span>
+              </nav>
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-2 text-xs tracking-wider uppercase text-[#EDD549] mb-2">
+                    <i data-lucide="feather" class="w-4 h-4"></i> Espaço do autor independente
+                  </div>
+                  <h1 class="text-3xl sm:text-4xl text-white">Sua história merece ganhar o mundo.</h1>
+                  <p class="text-sm sm:text-base text-[#DBDBDB] mt-2 max-w-2xl">Apresente sua obra à comunidade literária de Pelotas ou descubra como publicar seu primeiro livro por conta própria.</p>
+                </div>
+                <div class="rounded-xl border border-[#EDD549]/50 bg-[#132654] px-4 py-3 text-sm text-[#E6E8ED]">
+                  <span class="text-[#EDD549]">RavenShelf</span><br>Autores locais em destaque
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="raven-container pt-7 pb-12 space-y-6">
+            <div class="pub-tabs flex flex-wrap gap-2 border-b border-[#ADA787] pb-3" role="tablist" aria-label="Área de publicação">
+              <button role="tab" aria-selected="${publishingTab === 'obra'}" onclick="state.publishingTab='obra'; renderScreen();" class="px-5 py-3 rounded-xl text-sm flex items-center gap-2 transition ${publishingTab === 'obra' ? 'bg-[#021033] text-[#EDD549] shadow-md' : 'bg-white text-[#021033] border border-[#ADA787] hover:border-[#EDD549]'}">
+                <i data-lucide="book-plus" class="w-4 h-4"></i> Publicar minha obra
+              </button>
+              <button role="tab" aria-selected="${publishingTab === 'guia'}" onclick="state.publishingTab='guia'; renderScreen();" class="px-5 py-3 rounded-xl text-sm flex items-center gap-2 transition ${publishingTab === 'guia' ? 'bg-[#021033] text-[#EDD549] shadow-md' : 'bg-white text-[#021033] border border-[#ADA787] hover:border-[#EDD549]'}">
+                <i data-lucide="list-checks" class="w-4 h-4"></i> Como publicar um livro
+              </button>
+            </div>
+
+            ${publishingTab === 'obra' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <form id="publish-work-form" onsubmit="handlePublishWorkSubmit(event)" class="lg:col-span-2 bg-white border border-[#ADA787] rounded-2xl shadow-sm overflow-hidden">
+                  <div class="px-6 py-5 border-b border-[#E6E8ED] flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 class="text-2xl text-[#021033]">Apresente sua obra</h2>
+                      <p class="text-sm text-[#6E6B59] mt-1">Conte aos leitores o que você escreveu.</p>
+                    </div>
+                    <span class="text-xs px-3 py-1.5 rounded-full bg-[#E6E8ED] text-[#132654]">1 de 1 • Cadastro</span>
+                  </div>
+                  <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label for="work-title" class="block text-sm text-[#021033] mb-1.5">Título da obra <span class="text-red-600">*</span></label>
+                        <input id="work-title" name="title" required maxlength="120" placeholder="Ex.: O Jardim das Horas" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm">
+                      </div>
+                      <div>
+                        <label for="work-author" class="block text-sm text-[#021033] mb-1.5">Autor(a) <span class="text-red-600">*</span></label>
+                        <input id="work-author" name="author" required maxlength="100" value="${state.userName || ''}" placeholder="Nome que aparecerá na obra" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm">
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="work-synopsis" class="block text-sm text-[#021033] mb-1.5">Sinopse <span class="text-red-600">*</span></label>
+                      <textarea id="work-synopsis" name="synopsis" required minlength="30" maxlength="1200" rows="5" oninput="document.getElementById('synopsis-count').textContent=this.value.length + ' / 1.200 caracteres'" placeholder="Apresente a história sem revelar todos os detalhes. O que o leitor encontrará nas páginas?" class="w-full p-3.5 rounded-lg border border-[#6E6B59] text-sm resize-y"></textarea>
+                      <div class="flex justify-between gap-3 mt-1"><span class="text-xs text-[#6E6B59]">Escreva pelo menos 30 caracteres.</span><span id="synopsis-count" class="text-xs text-[#6E6B59]">0 / 1.200 caracteres</span></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label for="work-genre" class="block text-sm text-[#021033] mb-1.5">Gênero literário</label>
+                        <select id="work-genre" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] bg-white text-sm">
+                          <option>Romance</option><option>Fantasia</option><option>Ficção científica</option><option>Poesia</option><option>Contos</option><option>Crônicas</option><option>Suspense</option><option>Literatura infantil</option><option>Não ficção</option><option>Outro</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="work-year" class="block text-sm text-[#021033] mb-1.5">Ano de publicação</label>
+                        <input id="work-year" type="number" min="1900" max="2100" placeholder="Ex.: 2026" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm">
+                      </div>
+                    </div>
+
+                    <div class="border-t border-[#E6E8ED] pt-5 space-y-3">
+                      <div>
+                        <h3 class="text-lg text-[#021033]">Formato da obra</h3>
+                        <p class="text-xs text-[#6E6B59] mt-1">Escolha como sua publicação será disponibilizada na RavenShelf.</p>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="format-choice"><input type="radio" name="work-format" value="digital" checked onchange="toggleEbookUpload()"><span><i data-lucide="tablet" class="w-5 h-5"></i><strong>Digital</strong><small>E-book para leitura digital</small></span></label>
+                        <label class="format-choice"><input type="radio" name="work-format" value="fisico" onchange="toggleEbookUpload()"><span><i data-lucide="book" class="w-5 h-5"></i><strong>Físico</strong><small>Livro impresso</small></span></label>
+                        <label class="format-choice"><input type="radio" name="work-format" value="ambos" onchange="toggleEbookUpload()"><span><i data-lucide="layers" class="w-5 h-5"></i><strong>Ambos</strong><small>Impresso e e-book</small></span></label>
+                      </div>
+                    </div>
+
+                    <div id="ebook-upload-area" class="rounded-xl border-2 border-dashed border-[#7589BA] bg-[#F7F8FA] p-5 space-y-3">
+                      <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-[#021033] text-[#EDD549] flex items-center justify-center shrink-0"><i data-lucide="file-up" class="w-5 h-5"></i></div>
+                        <div><h3 class="text-base text-[#021033]">Anexe seu e-book</h3><p class="text-xs text-[#6E6B59] mt-1">Envie o arquivo da obra digital. Formatos aceitos nesta demonstração: PDF ou EPUB, até 30 MB.</p></div>
+                      </div>
+                      <label for="ebook-file" class="block cursor-pointer rounded-lg bg-white border border-[#ADA787] px-4 py-4 text-center hover:border-[#1F0CED] transition">
+                        <i data-lucide="upload-cloud" class="w-6 h-6 text-[#3A5087] mx-auto mb-2"></i>
+                        <span class="text-sm text-[#021033] font-semibold">Selecionar arquivo</span>
+                        <span class="block text-xs text-[#6E6B59] mt-1">ou arraste o arquivo para esta área</span>
+                        <input id="ebook-file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" class="sr-only" onchange="previewEbookFile(this)">
+                      </label>
+                      <div id="ebook-file-feedback" class="hidden text-sm text-[#132654] bg-[#E6E8ED] rounded-lg p-3"></div>
+                      <p class="text-xs text-[#6E6B59]">O anexo é demonstrativo no protótipo: o arquivo não será enviado a um servidor.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label for="work-cover" class="block text-sm text-[#021033] mb-1.5">Capa (opcional)</label>
+                        <input id="work-cover" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-[#6E6B59] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E6E8ED] file:px-3 file:py-2 file:text-[#021033]">
+                      </div>
+                      <div>
+                        <label for="work-location" class="block text-sm text-[#021033] mb-1.5">Vínculo com Pelotas</label>
+                        <select id="work-location" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] bg-white text-sm">
+                          <option>Autor(a) de Pelotas/RS</option><option>Obra ambientada em Pelotas/RS</option><option>Autor(a) da região</option><option>Outro vínculo</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label class="flex items-start gap-2 text-xs text-[#3A5087] leading-relaxed"><input id="work-rights" type="checkbox" required class="mt-0.5 accent-[#1F0CED]"><span>Declaro que sou autor(a) ou possuo autorização para divulgar esta obra e que tenho os direitos necessários sobre o arquivo enviado.</span></label>
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-t border-[#E6E8ED] pt-5">
+                      <p class="text-xs text-[#6E6B59]">* Campos obrigatórios</p>
+                      <div class="flex gap-2">
+                        <button type="button" onclick="navigateTo('T01')" class="px-4 py-2.5 rounded-lg border border-[#6E6B59] text-[#021033] text-sm">Cancelar</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm flex items-center gap-2 shadow"><i data-lucide="send" class="w-4 h-4"></i> Publicar obra</button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+
+                <aside class="space-y-4">
+                  <div class="bg-[#021033] text-white border-2 border-[#EDD549] rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center gap-2 text-[#EDD549]"><i data-lucide="lightbulb" class="w-5 h-5"></i><h2 class="text-lg">Dicas para uma boa publicação</h2></div>
+                    <ul class="space-y-3 text-sm text-[#E6E8ED]">
+                      <li class="flex gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>Escolha um título claro e confira a grafia do nome do autor.</li>
+                      <li class="flex gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>Use uma sinopse convidativa, sem entregar o desfecho.</li>
+                      <li class="flex gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>Envie o e-book revisado e pronto para leitura.</li>
+                      <li class="flex gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-[#EDD549] shrink-0 mt-0.5"></i>Compartilhe apenas arquivos sobre os quais você tem autorização.</li>
+                    </ul>
+                    <button onclick="state.publishingTab='guia'; renderScreen();" class="w-full rounded-lg bg-[#EDD549] text-[#021033] py-2.5 text-sm hover:bg-[#e2c734]">Ver passo a passo para publicar <i data-lucide="arrow-right" class="inline w-4 h-4"></i></button>
+                  </div>
+                  <div class="bg-white border border-[#ADA787] rounded-2xl p-5 space-y-2">
+                    <h3 class="text-lg text-[#021033]">O que acontece depois?</h3>
+                    <p class="text-sm text-[#6E6B59] leading-relaxed">Nesta demonstração, a obra será adicionada ao catálogo local do protótipo. Em produção, a publicação deve passar por revisão, armazenamento seguro do arquivo e moderação antes de ficar pública.</p>
+                  </div>
+                </aside>
+              </div>
+            ` : `
+              <section class="space-y-6">
+                <div class="bg-white border border-[#ADA787] rounded-2xl p-6 sm:p-8">
+                  <div class="max-w-3xl">
+                    <span class="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#625D99]"><i data-lucide="graduation-cap" class="w-4 h-4"></i> Guia para autores independentes • Brasil</span>
+                    <h2 class="text-2xl sm:text-3xl text-[#021033] mt-2">Do manuscrito ao livro publicado.</h2>
+                    <p class="text-sm text-[#6E6B59] mt-2 leading-relaxed">Um roteiro prático para organizar a publicação por conta própria. As exigências variam conforme o formato e o canal de distribuição; os pontos legais e editoriais abaixo foram conferidos em fontes oficiais e na Agência Brasileira do ISBN.</p>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                    <div class="bg-[#021033] text-white rounded-xl p-4"><i data-lucide="file-pen-line" class="w-5 h-5 text-[#EDD549]"></i><strong class="block mt-2 text-lg">Prepare</strong><span class="text-xs text-[#DBDBDB]">Texto, revisão e projeto gráfico</span></div>
+                    <div class="bg-[#132654] text-white rounded-xl p-4"><i data-lucide="stamp" class="w-5 h-5 text-[#EDD549]"></i><strong class="block mt-2 text-lg">Regularize</strong><span class="text-xs text-[#DBDBDB]">ISBN, ficha e direitos</span></div>
+                    <div class="bg-[#3A5087] text-white rounded-xl p-4"><i data-lucide="rocket" class="w-5 h-5 text-[#EDD549]"></i><strong class="block mt-2 text-lg">Publique</strong><span class="text-xs text-[#DBDBDB]">Distribuição e divulgação</span></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                  <div class="lg:col-span-2 space-y-3">
+                    <article class="guide-step"><div class="guide-num">01</div><div><h3>Finalize o manuscrito</h3><p>Conclua o texto e faça uma leitura estrutural: coerência, ritmo, capítulos, personagens, referências e público leitor. Guarde cópias de segurança e uma versão datada do original.</p><details><summary>Checklist desta etapa</summary><ul><li>Manuscrito completo e organizado</li><li>Leitura crítica ou parecer de leitores beta</li><li>Referências e citações conferidas</li><li>Backup em mais de um local</li></ul></details></div></article>
+                    <article class="guide-step"><div class="guide-num">02</div><div><h3>Faça a preparação e revisão do texto</h3><p>Contrate ou organize leitura crítica, preparação de texto e revisão ortográfica. São etapas diferentes: a preparação melhora clareza e consistência; a revisão corrige problemas linguísticos e tipográficos.</p><details><summary>O que conferir</summary><ul><li>Padronização de nomes, datas e termos</li><li>Ortografia, pontuação e gramática</li><li>Notas, bibliografia e créditos de imagens</li><li>Leitura final após a diagramação</li></ul></details></div></article>
+                    <article class="guide-step"><div class="guide-num">03</div><div><h3>Defina o formato e prepare o projeto gráfico</h3><p>Escolha entre impresso, e-book ou ambos. Para o impresso, defina tamanho, papel, acabamento, capa e miolo. Para o digital, prepare um EPUB refluível quando possível e valide a leitura em diferentes telas; PDF pode ser adequado a obras de paginação fixa.</p><details><summary>Arquivos e materiais</summary><ul><li>Capa em alta resolução e especificação da gráfica/plataforma</li><li>Miolo diagramado e arquivo de prova</li><li>EPUB validado ou PDF final, conforme o canal</li><li>Texto alternativo e acessibilidade quando aplicável</li></ul></details></div></article>
+                    <article class="guide-step"><div class="guide-num">04</div><div><h3>Solicite o ISBN e prepare a ficha catalográfica</h3><p>No Brasil, a Câmara Brasileira do Livro (CBL) é a Agência Brasileira do ISBN. A pessoa física pode solicitar ISBN como autora independente. Cada formato/edição que constitua uma publicação distinta pode exigir identificador próprio: confira as regras da CBL antes de solicitar. A Lei do Livro prevê ISBN e ficha de catalogação na publicação na editoração.</p><details><summary>Antes de solicitar</summary><ul><li>Defina título, autoria, edição, formato e responsável editorial</li><li>Confira os metadados exatamente como aparecerão no livro</li><li>Solicite o ISBN na plataforma oficial da CBL</li><li>Solicite a ficha catalográfica e insira-a no local adequado da publicação</li></ul></details><a class="guide-link" href="https://www.cblservicos.org.br/isbn/" target="_blank" rel="noopener">Acessar Agência Brasileira do ISBN / CBL ↗</a></article>
+                    <article class="guide-step"><div class="guide-num">05</div><div><h3>Cuide dos direitos autorais e das autorizações</h3><p>A proteção autoral nasce com a criação e exteriorização da obra; o registro não é obrigatório. Ainda assim, registrar na Fundação Biblioteca Nacional pode ajudar como prova de autoria e titularidade. Obtenha autorização para textos, imagens, traduções ou outros materiais de terceiros quando necessária.</p><details><summary>Decisões importantes</summary><ul><li>Defina quem detém os direitos e como a obra poderá ser utilizada</li><li>Formalize contratos com revisores, ilustradores e coautores quando aplicável</li><li>Considere o registro facultativo na Biblioteca Nacional</li><li>Leia os termos de distribuição e exclusividade de cada plataforma</li></ul></details><a class="guide-link" href="https://www.gov.br/bn/pt-br/atuacao/direitos-autorais-1/direitos-autorais" target="_blank" rel="noopener">Direitos autorais — Fundação Biblioteca Nacional ↗</a></article>
+                    <article class="guide-step"><div class="guide-num">06</div><div><h3>Faça uma prova e escolha a impressão</h3><p>Se publicar em papel, solicite prova física ou digital, confira capa, lombada, margens, paginação e legibilidade. Compare impressão sob demanda e tiragem tradicional considerando custo unitário, estoque, frete e capacidade de distribuição.</p><details><summary>Compare antes de fechar</summary><ul><li>Orçamentos de mais de uma gráfica</li><li>Quantidade mínima e custo por exemplar</li><li>Prazo, frete, acabamento e política de reimpressão</li><li>Prova final aprovada por escrito</li></ul></details></article>
+                    <article class="guide-step"><div class="guide-num">07</div><div><h3>Cadastre, precifique e distribua</h3><p>Escolha onde vender ou disponibilizar: loja própria, marketplaces, plataformas de e-book, livrarias, feiras e eventos. Calcule custos de produção, comissão, impostos, embalagem e frete antes de definir o preço. Leia as regras de exclusividade e remuneração das plataformas.</p><details><summary>Monte sua estratégia</summary><ul><li>Descrição comercial e palavras-chave</li><li>Preço por formato e margem desejada</li><li>Canais de venda e logística</li><li>Política de troca, devolução e atendimento</li></ul></details></article>
+                    <article class="guide-step"><div class="guide-num">08</div><div><h3>Faça a divulgação e cumpra o Depósito Legal</h3><p>Prepare uma apresentação da obra, biografia, imagens de divulgação, pré-lançamento e agenda de eventos. Para publicações abrangidas, o Depósito Legal da Fundação Biblioteca Nacional deve ser observado: a orientação atual informa envio de pelo menos dois exemplares físicos e, para publicações digitais, um exemplar em mídia CD/DVD em formato de preservação, conforme as instruções vigentes. Confira o procedimento aplicável à sua edição.</p><details><summary>Para o lançamento</summary><ul><li>Kit de imprensa e conteúdo para redes sociais</li><li>Parcerias com clubes, bibliotecas e livrarias</li><li>Registro de vendas e feedback dos leitores</li><li>Formulário e comprovante do Depósito Legal</li></ul></details><a class="guide-link" href="https://www.gov.br/bn/pt-br/acesso-a-informacao-2/institucional/sobre-a-fbn/deposito-legal" target="_blank" rel="noopener">Orientações de Depósito Legal — FBN ↗</a></article>
+                  </div>
+
+                  <aside class="space-y-4 lg:sticky lg:top-24">
+                    <div class="bg-[#021033] text-white border-2 border-[#EDD549] rounded-2xl p-5 space-y-3">
+                      <h3 class="text-lg text-[#EDD549]">Seu checklist de publicação</h3>
+                      <p class="text-xs text-[#DBDBDB]">Marque as etapas conforme avançar. Seu progresso é local nesta demonstração.</p>
+                      <div id="guide-progress-label" class="text-sm text-white">0 de 8 etapas concluídas</div>
+                      <div class="w-full h-2 rounded-full bg-[#3A5087] overflow-hidden"><div id="guide-progress-bar" class="h-full bg-[#EDD549] transition-all" style="width:0%"></div></div>
+                      <div class="space-y-2 text-sm" id="guide-checklist">
+                        ${['Manuscrito finalizado','Preparação e revisão','Projeto gráfico e formatos','ISBN e ficha catalográfica','Direitos e autorizações','Prova e impressão','Preço e distribuição','Divulgação e Depósito Legal'].map((x,i)=>`<label class="flex gap-2 items-start"><input type="checkbox" class="guide-check mt-1 accent-[#EDD549]" onchange="updateGuideProgress()"><span>${x}</span></label>`).join('')}
+                      </div>
+                    </div>
+                    <div class="bg-white border border-[#ADA787] rounded-2xl p-5 space-y-3">
+                      <h3 class="text-lg text-[#021033]">Fontes e informações oficiais</h3>
+                      <ul class="text-sm space-y-2">
+                        <li><a class="guide-link" href="https://www.cblservicos.org.br/isbn/" target="_blank" rel="noopener">CBL — ISBN e ficha catalográfica ↗</a></li>
+                        <li><a class="guide-link" href="https://www.gov.br/cultura/pt-br/assuntos/direitos-autorais/perguntas-frequentes/perguntas-frequentes" target="_blank" rel="noopener">Ministério da Cultura — Direitos autorais ↗</a></li>
+                        <li><a class="guide-link" href="https://www.gov.br/bn/pt-br/acesso-a-informacao-2/institucional/sobre-a-fbn/deposito-legal" target="_blank" rel="noopener">Biblioteca Nacional — Depósito Legal ↗</a></li>
+                        <li><a class="guide-link" href="https://www.planalto.gov.br/ccivil_03/leis/l9610.htm" target="_blank" rel="noopener">Lei 9.610/1998 — Direitos autorais ↗</a></li>
+                        <li><a class="guide-link" href="https://www2.camara.leg.br/legin/fed/lei/2003/lei-10753-30-outubro-2003-497306-normaatualizada-pl.html" target="_blank" rel="noopener">Lei 10.753/2003 — Política Nacional do Livro ↗</a></li>
+                      </ul>
+                    </div>
+                    <div class="bg-[#E6E8ED] border border-[#ADA787] rounded-2xl p-5">
+                      <p class="text-xs text-[#3A5087] leading-relaxed"><strong>Atenção:</strong> este guia é informativo, não substitui orientação jurídica, contábil ou biblioteconômica. Requisitos podem variar conforme o tipo de publicação, edição, formato e canal de venda. Consulte as regras vigentes antes de publicar.</p>
+                    </div>
+                  </aside>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-[#132654] text-white rounded-2xl p-5">
+                  <div><h3 class="text-lg text-[#EDD549]">Pronto para apresentar sua história?</h3><p class="text-sm text-[#DBDBDB]">Comece pelo cadastro da sua obra na comunidade.</p></div>
+                  <button onclick="state.publishingTab='obra'; renderScreen(); window.scrollTo({top:0,behavior:'smooth'});" class="px-5 py-2.5 rounded-lg bg-[#1F0CED] text-white text-sm">Ir para publicar obra <i data-lucide="arrow-right" class="inline w-4 h-4"></i></button>
+                </div>
+              </section>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleEbookUpload() {
+      const selected = document.querySelector('input[name="work-format"]:checked');
+      const area = document.getElementById('ebook-upload-area');
+      if (area) area.classList.toggle('hidden', selected && selected.value === 'fisico');
+    }
+
+    function previewEbookFile(input) {
+      const feedback = document.getElementById('ebook-file-feedback');
+      if (!feedback) return;
+      const file = input.files && input.files[0];
+      if (!file) { feedback.classList.add('hidden'); return; }
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['pdf','epub'].includes(ext) || file.size > 30 * 1024 * 1024) {
+        input.value = '';
+        feedback.textContent = 'Arquivo inválido. Selecione PDF ou EPUB de até 30 MB.';
+        feedback.className = 'text-sm text-red-700 bg-red-50 rounded-lg p-3';
+        return;
+      }
+      feedback.textContent = 'Arquivo selecionado: ' + file.name + ' • ' + (file.size / (1024*1024)).toFixed(2) + ' MB';
+      feedback.className = 'text-sm text-[#132654] bg-[#E6E8ED] rounded-lg p-3';
+    }
+
+    function updateGuideProgress() {
+      const checks = Array.from(document.querySelectorAll('.guide-check'));
+      const done = checks.filter(x => x.checked).length;
+      const label = document.getElementById('guide-progress-label');
+      const bar = document.getElementById('guide-progress-bar');
+      if (label) label.textContent = done + ' de ' + checks.length + ' etapas concluídas';
+      if (bar) bar.style.width = (checks.length ? done / checks.length * 100 : 0) + '%';
+    }
+
+    function handlePublishWorkSubmit(e) {
+      e.preventDefault();
+      const form = e.currentTarget;
+      if (!form.reportValidity()) return;
+      const title = document.getElementById('work-title').value.trim();
+      const author = document.getElementById('work-author').value.trim();
+      const synopsis = document.getElementById('work-synopsis').value.trim();
+      const format = document.querySelector('input[name="work-format"]:checked').value;
+      const file = document.getElementById('ebook-file').files[0];
+      if ((format === 'digital' || format === 'ambos') && !file) {
+        showToast('Anexe o e-book', 'Para uma obra digital, selecione o arquivo PDF ou EPUB antes de publicar.');
+        document.getElementById('ebook-file').focus();
+        return;
+      }
+      const safe = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      BOOKS_DATA.unshift({
+        id: 'user-' + Date.now(), title: safe(title), author: safe(author),
+        genre: safe(document.getElementById('work-genre').value),
+        neighborhood: 'Pelotas', rating: '—', reviewsCount: 0,
+        year: document.getElementById('work-year').value || String(new Date().getFullYear()),
+        coverBg: 'from-[#021033] to-[#625D99]', synopsis: safe(synopsis),
+        availability: format === 'digital' ? 'Obra digital • ' + safe(file.name) : format === 'ambos' ? 'Edição física e digital • ' + safe(file.name) : 'Edição física'
+      });
+      form.reset();
+      state.searchQuery = '';
+      navigateTo('T02');
+      showToast('Obra cadastrada no protótipo!', '“' + title + '” foi adicionada ao catálogo local. O envio real de arquivos depende da integração com um servidor.');
+    }
+
+    // --- FIM DO NOVO FLUXO DE PUBLICAÇÃO ---
+
+    function renderT17Account() {
+      const confirmedEvents = EVENTS_DATA.filter(e => e.rsvp);
+
+      return `
+        <div class="fade-in">
+          <div class="bg-[#021033] text-white py-8 border-b border-[#3A5087]">
+            <div class="raven-container flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                  <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                  <span>/</span>
+                  <span class="text-[#E6E8ED]">Minha Conta</span>
+                </nav>
+                <h1 class="text-3xl text-white">Olá, ${state.userName}!</h1>
+                <p class="text-sm text-[#DBDBDB] mt-1">${state.userEmail} • Perfil de leitora e escritora independente em Pelotas</p>
+              </div>
+              <button onclick="navigateTo('T18')" class="px-4 py-2 rounded-lg border border-[#EDD549] text-[#EDD549] hover:bg-[#EDD549] hover:text-[#021033] text-sm transition flex items-center gap-2 cursor-pointer">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Alternar conta / Login (T18)
+              </button>
+            </div>
+          </div>
+
+          <div class="raven-container pt-8 space-y-8">
+            <!-- 4-Column Modular Cards (Matching Wireframe T17) -->
+            <div class="responsive-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="bg-[#132654] text-white border border-[#3A5087] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <i data-lucide="book-marked" class="w-6 h-6 text-[#EDD549] mb-3"></i>
+                  <h3 class="text-lg text-white">Meu perfil de leitor</h3>
+                  <p class="text-xs text-[#DBDBDB] mt-1">Estante pessoal, leituras concluídas e avaliações.</p>
+                </div>
+                <button onclick="navigateTo('T02')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] text-white text-sm cursor-pointer">Acessar estante</button>
+              </div>
+
+              <div class="bg-[#132654] text-white border border-[#3A5087] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <i data-lucide="feather" class="w-6 h-6 text-[#EDD549] mb-3"></i>
+                  <h3 class="text-lg text-white">Escritor / organizador</h3>
+                  <p class="text-xs text-[#DBDBDB] mt-1">Gerencie suas obras publicadas e clubes criados.</p>
+                </div>
+                <button onclick="navigateTo('T15')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] text-white text-sm cursor-pointer">Publicar obra</button>
+              </div>
+
+              <div class="bg-[#132654] text-white border border-[#3A5087] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <i data-lucide="repeat" class="w-6 h-6 text-[#EDD549] mb-3"></i>
+                  <h3 class="text-lg text-white">Meus anúncios</h3>
+                  <p class="text-xs text-[#DBDBDB] mt-1">Trocas e doações que você publicou no mural.</p>
+                </div>
+                <button onclick="navigateTo('T13')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] text-white text-sm cursor-pointer">Ver mural</button>
+              </div>
+
+              <div class="bg-[#132654] text-white border border-[#3A5087] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                  <i data-lucide="calendar-heart" class="w-6 h-6 text-[#EDD549] mb-3"></i>
+                  <h3 class="text-lg text-white">Eventos salvos (${confirmedEvents.length})</h3>
+                  <p class="text-xs text-[#DBDBDB] mt-1">Encontros em Pelotas com presença confirmada.</p>
+                </div>
+                <button onclick="navigateTo('T07')" class="w-full py-2 px-3 rounded-lg bg-[#1F0CED] text-white text-sm cursor-pointer">Ver agenda</button>
+              </div>
+            </div>
+
+            <!-- Recent Activity Panel -->
+            <div class="bg-white border border-[#ADA787] rounded-2xl p-6 space-y-3">
+              <h2 class="text-xl text-[#021033]">Sua atividade recente</h2>
+              <ul class="space-y-2 text-sm text-[#6E6B59]">
+                <li class="flex items-center gap-2">
+                  <i data-lucide="star" class="w-4 h-4 text-[#EDD549] fill-[#EDD549]"></i>
+                  <span>Você avaliou <strong class="text-[#021033]">O Jardim das Horas</strong> com 5/5 estrelas.</span>
+                </li>
+                ${confirmedEvents.length > 0 
+                  ? confirmedEvents.map(e => `
+                    <li class="flex items-center gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#1F0CED]"></i>
+                      <span>Presença confirmada em <strong class="text-[#021033]">${e.title}</strong> (${e.day}/${e.month}).</span>
+                    </li>
+                  `).join('')
+                  : `<li class="flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-[#3A5087]"></i><span>Nenhum evento com presença confirmada no momento.</span></li>`
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderT18Auth() {
+      return `
+        <div class="fade-in">
+          <div class="bg-[#021033] text-white py-8 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <h1 class="text-3xl text-white">Entre para a RavenShelf</h1>
+              <p class="text-sm text-[#DBDBDB] mt-1">Salve suas leituras, publique histórias e participe da comunidade literária de Pelotas.</p>
+            </div>
+          </div>
+
+          <div class="raven-container pt-8">
+            <div class="responsive-2col grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              <!-- Login Card -->
+              <div class="bg-[#132654] text-white border border-[#3A5087] rounded-2xl p-6 sm:p-8 space-y-5">
+                <h2 class="text-2xl text-[#EDD549]">Já tenho uma conta</h2>
+                <form onsubmit="event.preventDefault(); navigateTo('T17'); showToast('Bem-vinda de volta!', 'Login realizado com sucesso na RavenShelf.');" class="space-y-4">
+                  <div>
+                    <label for="login-email" class="block text-sm text-white mb-1.5">E-mail</label>
+                    <input id="login-email" type="email" value="marina@exemplo.com" required class="w-full h-11 px-3.5 rounded-lg bg-white text-[#021033] text-sm" />
+                  </div>
+                  <div>
+                    <label for="login-pass" class="block text-sm text-white mb-1.5">Senha</label>
+                    <input id="login-pass" type="password" value="••••••••" required class="w-full h-11 px-3.5 rounded-lg bg-white text-[#021033] text-sm" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm cursor-pointer">
+                    Entrar na plataforma
+                  </button>
+                </form>
+              </div>
+
+              <!-- Register Card -->
+              <div class="bg-white text-[#021033] border-2 border-[#ADA787] rounded-2xl p-6 sm:p-8 space-y-5">
+                <h2 class="text-2xl text-[#021033]">Quero fazer parte</h2>
+                <form onsubmit="event.preventDefault(); state.userName = document.getElementById('reg-name').value || 'Novo Leitor'; navigateTo('T17'); showToast('Conta criada com sucesso!', 'Seu perfil na comunidade RavenShelf está pronto.');" class="space-y-4">
+                  <div>
+                    <label for="reg-name" class="block text-sm text-[#021033] mb-1.5">Nome completo</label>
+                    <input id="reg-name" type="text" placeholder="Como você quer ser chamado(a)?" required class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm" />
+                  </div>
+                  <div>
+                    <label for="reg-email" class="block text-sm text-[#021033] mb-1.5">E-mail</label>
+                    <input id="reg-email" type="email" placeholder="seuemail@exemplo.com" required class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm" />
+                  </div>
+                  <div>
+                    <label for="reg-pass" class="block text-sm text-[#021033] mb-1.5">Senha (mínimo 8 caracteres)</label>
+                    <input id="reg-pass" type="password" placeholder="Crie uma senha segura" minlength="8" required class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-lg bg-[#EDD549] hover:bg-[#e2c734] text-[#021033] text-sm cursor-pointer">
+                    Criar minha conta gratuita
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ANÚNCIO DE TROCA / DOAÇÃO (FLUXO INDEPENDENTE DA PUBLICAÇÃO DE OBRAS) ---
+    function renderT19TradeAd() {
+      return `
+        <div class="fade-in">
+          <section class="bg-[#021033] text-white py-9 border-b border-[#3A5087]">
+            <div class="raven-container">
+              <nav aria-label="Breadcrumb" class="text-xs text-[#EDD549] mb-2 flex items-center gap-1.5">
+                <button onclick="navigateTo('T01')" class="hover:underline cursor-pointer">Início</button>
+                <span>/</span><button onclick="state.communityTab='trocas'; navigateTo('T13')" class="hover:underline cursor-pointer">Mural de Trocas</button>
+                <span>/</span><span class="text-[#E6E8ED]">Novo anúncio</span>
+              </nav>
+              <div class="inline-flex items-center gap-2 text-xs tracking-wider uppercase text-[#EDD549] mb-2"><i data-lucide="repeat" class="w-4 h-4"></i> Comunidade RavenShelf</div>
+              <h1 class="text-3xl sm:text-4xl text-white">Anuncie um livro para troca ou doação</h1>
+              <p class="text-sm sm:text-base text-[#DBDBDB] mt-2 max-w-2xl">Compartilhe um exemplar que merece encontrar um novo leitor. Este formulário cria um anúncio no Mural de Trocas — não é uma publicação de obra autoral.</p>
+            </div>
+          </section>
+          <div class="raven-container py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+              <form onsubmit="handlePublishSubmit(event)" novalidate class="lg:col-span-2 bg-white border border-[#ADA787] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex items-start justify-between gap-3 border-b border-[#E6E8ED] pb-4">
+                  <div><h2 class="text-2xl text-[#021033]">Dados do exemplar</h2><p class="text-sm text-[#6E6B59] mt-1">Preencha as informações para que outros leitores saibam o que você está oferecendo.</p></div>
+                  <span class="text-xs px-3 py-1.5 rounded-full bg-[#E6E8ED] text-[#132654]">Anúncio comunitário</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div><label for="pub-title" class="block text-sm text-[#021033] mb-1.5">Título do livro <span class="text-red-600">*</span></label><input id="pub-title" required maxlength="120" placeholder="Ex.: Dom Casmurro" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm"><p id="err-pub-title" class="hidden text-xs text-red-600 mt-1">Informe o título do livro.</p></div>
+                  <div><label for="pub-author" class="block text-sm text-[#021033] mb-1.5">Autor(a) <span class="text-red-600">*</span></label><input id="pub-author" required maxlength="100" placeholder="Ex.: Machado de Assis" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] text-sm"><p id="err-pub-author" class="hidden text-xs text-red-600 mt-1">Informe o nome do autor.</p></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div><label for="pub-mode" class="block text-sm text-[#021033] mb-1.5">Tipo de anúncio <span class="text-red-600">*</span></label><select id="pub-mode" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] bg-white text-sm"><option value="troca">Quero trocar</option><option value="doação">Quero doar</option></select></div>
+                  <div><label for="pub-condition" class="block text-sm text-[#021033] mb-1.5">Estado de conservação</label><select id="pub-condition" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] bg-white text-sm"><option>Como novo</option><option>Bom estado</option><option>Marcas de uso</option><option>Precisa de reparos</option></select></div>
+                </div>
+                <div><label for="pub-neighborhood" class="block text-sm text-[#021033] mb-1.5">Bairro ou região para combinar a entrega</label><select id="pub-neighborhood" class="w-full h-11 px-3.5 rounded-lg border border-[#6E6B59] bg-white text-sm"><option>Centro</option><option>Porto</option><option>Fragata</option><option>Areal</option><option>Três Vendas</option><option>Outro / combinar</option></select></div>
+                <div><label for="pub-description" class="block text-sm text-[#021033] mb-1.5">Descrição do exemplar (opcional)</label><textarea id="pub-description" rows="4" maxlength="500" placeholder="Conte um pouco sobre a edição, possíveis marcas de uso ou, no caso de troca, que tipo de livro procura." class="w-full p-3.5 rounded-lg border border-[#6E6B59] text-sm resize-y"></textarea><p class="text-xs text-[#6E6B59] mt-1">Até 500 caracteres. Não inclua endereço residencial ou dados pessoais.</p></div>
+                <div class="flex flex-wrap justify-between items-center gap-3 border-t border-[#E6E8ED] pt-5">
+                  <button type="button" onclick="state.communityTab='trocas'; navigateTo('T13')" class="px-4 py-2.5 rounded-lg border border-[#ADA787] text-[#021033] text-sm hover:bg-[#E6E8ED]">Cancelar</button>
+                  <button type="submit" class="px-6 py-2.5 rounded-lg bg-[#1F0CED] hover:bg-[#1608B5] text-white text-sm flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Publicar anúncio no mural</button>
+                </div>
+              </form>
+              <aside class="space-y-4">
+                <div class="bg-[#021033] text-white border-2 border-[#EDD549] rounded-2xl p-5 space-y-3"><h3 class="text-lg text-[#EDD549]">Como funciona?</h3><ol class="text-sm text-[#E6E8ED] space-y-3 list-decimal pl-5"><li>Informe os dados do livro e escolha troca ou doação.</li><li>Seu anúncio aparecerá no Mural de Trocas da comunidade.</li><li>Outros leitores poderão demonstrar interesse.</li><li>Combine os detalhes com segurança e prefira locais públicos.</li></ol></div>
+                <div class="bg-white border border-[#ADA787] rounded-2xl p-5 space-y-2"><h3 class="text-lg text-[#021033]">Dica de segurança</h3><p class="text-sm text-[#6E6B59]">Não publique telefone, endereço residencial ou informações sensíveis. Combine a entrega em local público, como uma biblioteca ou espaço movimentado.</p></div>
+                <div class="bg-[#E6E8ED] border border-[#ADA787] rounded-2xl p-5"><p class="text-xs text-[#3A5087]">Os anúncios deste protótipo são demonstrativos. A publicação real, mensagens entre usuários e armazenamento permanente dependem da integração com o sistema.</p></div>
+              </aside>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // --- MAIN RENDER CONTROLLER ---
+    function renderScreen() {
+      const container = document.getElementById('main-content');
+      switch (state.currentScreen) {
+        case 'T01':
+          container.innerHTML = renderT01Home();
+          break;
+        case 'T02':
+          container.innerHTML = renderT02Catalog();
+          break;
+        case 'T07':
+          container.innerHTML = renderT07Events();
+          break;
+        case 'T10':
+          container.innerHTML = renderT10Sebos();
+          break;
+        case 'T13':
+          container.innerHTML = renderT13Community();
+          break;
+        case 'T15':
+          container.innerHTML = renderT15Publish();
+          break;
+        case 'T19':
+          container.innerHTML = renderT19TradeAd();
+          break;
+        case 'T17':
+          container.innerHTML = renderT17Account();
+          break;
+        case 'T18':
+          container.innerHTML = renderT18Auth();
+          break;
+        default:
+          container.innerHTML = renderT01Home();
+      }
+
+      updateNavHighlight();
+      lucide.createIcons();
+    }
+
+    // Close modal when clicking outside content
+    document.getElementById('app-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScreen();
+    });
+  </script>
+</body>
+</html>
